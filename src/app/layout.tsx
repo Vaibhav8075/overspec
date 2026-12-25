@@ -1,29 +1,31 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Sofia_Sans } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+// Lettering in the DIN tradition of technical drawings, with real tabular figures.
+const sofiaSans = Sofia_Sans({
+  variable: "--font-sofia-sans",
   subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
-  title: "Overspec: find out if your LLM is overspecced",
-  description: "See what your LLM workload costs today and which cheaper setup would do the same job.",
+  title: "Overspec: is your LLM overspecced for the job?",
+  description:
+    "Describe your LLM workload and see what each job costs a month at today's list prices. Free, no login, no email needed.",
+};
+
+export const viewport: Viewport = {
+  colorScheme: "light dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#e3ebdd" },
+    { media: "(prefers-color-scheme: dark)", color: "#10201c" },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col">{children}</body>
+    <html lang="en" className={`${sofiaSans.variable} antialiased`}>
+      <body className="font-sans">{children}</body>
     </html>
   );
 }
