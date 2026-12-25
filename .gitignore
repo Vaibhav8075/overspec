@@ -43,3 +43,6 @@ next-env.d.ts
 # local tooling notes written by the framework CLI
 AGENTS.md
 CLAUDE.md
+
+# local database
+/.data/
