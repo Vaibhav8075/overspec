@@ -2,7 +2,13 @@ import type { Model } from "../domain/model";
 import type { LineReport, WorkloadReport } from "../domain/report";
 import type { TierTable } from "../domain/tier";
 import type { Workload, WorkloadLine } from "../domain/workload";
-import { COMMITTED_DISCOUNT, EFFICIENT_BELOW, LARGE_SAVINGS_ABOVE } from "./assumptions";
+import {
+  ACCEPTED_TIERS,
+  COMMITTED_DISCOUNT,
+  EFFICIENT_BELOW,
+  LARGE_SAVINGS_ABOVE,
+  MIN_SAVING_TO_CHANGE_MODEL,
+} from "./assumptions";
 import { UnknownModelError } from "./baseline";
 import { billLine, splitBill } from "./billing";
 import { findRoute, qualifyingModels } from "./candidates";
@@ -22,8 +28,10 @@ function analyseLine(line: WorkloadLine, catalogue: readonly Model[], tiers: Tie
   // Routing can be left out of the comparison: it replaces the same share of the bill
   // with the same small model whichever main model is chosen, so the order cannot change.
   const candidates = qualifyingModels(line, currentModel, catalogue, tiers);
-  const cheapest = candidates[0];
-  const switchedTo = cheapest && cheapest.bill.total < current.bill.total ? cheapest : undefined;
+  const best = candidates[0];
+  const worthSwitching =
+    best && current.bill.total - best.bill.total >= MIN_SAVING_TO_CHANGE_MODEL;
+  const switchedTo = worthSwitching ? best : undefined;
   const main = switchedTo ?? current;
 
   const route = findRoute(line, main, catalogue, tiers);
@@ -31,6 +39,9 @@ function analyseLine(line: WorkloadLine, catalogue: readonly Model[], tiers: Tie
 
   const savings = attributeSavings(currentCost, main.bill, finalBill);
   const currentTier = tiers[currentModel.id]?.[line.taskType]?.tier;
+  // Only a known tier counts as a shortfall: older models have no placement either way.
+  const fallsShort =
+    !switchedTo && currentTier !== undefined && !ACCEPTED_TIERS[line.quality].includes(currentTier);
   return {
     lineId: line.id,
     label: line.label,
@@ -47,6 +58,7 @@ function analyseLine(line: WorkloadLine, catalogue: readonly Model[], tiers: Tie
       main,
       switchedTo,
       route,
+      ...(fallsShort && best && { meetsQuality: best }),
       saved: totalSavings(savings),
     }),
     options: candidates.slice(0, MAX_OPTIONS).map((option) => ({

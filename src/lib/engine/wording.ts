@@ -79,14 +79,23 @@ interface Recommendation {
   /** Present only when the line moves to another model. */
   switchedTo?: Candidate;
   route?: Route;
+  /** Present when the model being kept is below the quality asked for: the cheapest that meets it. */
+  meetsQuality?: Candidate;
   saved: number;
 }
 
-/** One plain sentence that says what to change and what it saves. */
-export function explainLine({ line, current, currentCost, main, switchedTo, route, saved }: Recommendation): string {
+/** Says what to change and what it saves, and warns if the current model falls short. */
+export function explainLine(recommendation: Recommendation): string {
+  const { current, line, meetsQuality } = recommendation;
+  const advice = describeChange(recommendation);
+  if (!meetsQuality) return advice;
+  return `${advice} But ${current.name} is rated below the quality you asked for in ${TASK_NAMES[line.taskType]}; the cheapest model that meets it is ${meetsQuality.model.name}, at ${usd(meetsQuality.bill.total)} a month.`;
+}
+
+function describeChange({ line, current, currentCost, main, switchedTo, route, saved }: Recommendation): string {
   const task = TASK_NAMES[line.taskType];
   if (saved <= 0) {
-    return `Keep ${current.name}: no model rated for ${task} at this quality level costs less, and routing, caching and batch pricing would not lower this bill.`;
+    return `Keep ${current.name}: no model rated for ${task} at this quality level is cheap enough to be worth the move, and routing, caching and batch pricing would not lower this bill.`;
   }
 
   const actions: string[] = [];

@@ -4,7 +4,7 @@ import { LEVERS } from "../domain/report";
 import { QUALITY_TIERS, type TierTable } from "../domain/tier";
 import { QUALITY_REQUIREMENTS, TASK_TYPES, type WorkloadLine } from "../domain/workload";
 import { analyseWorkload } from "./analyse";
-import { ACCEPTED_TIERS } from "./assumptions";
+import { ACCEPTED_TIERS, MIN_SAVING_TO_CHANGE_MODEL } from "./assumptions";
 import { cachePrices, halfPriceBatch, inTier, makeLine, makeModel } from "./fixtures";
 import { totalSavings } from "./levers";
 
@@ -96,8 +96,9 @@ describe("rules that must hold for any workload", () => {
         }
         for (const option of line.options) {
           expect(option.model.legacy, where).toBe(false);
-          // No option we show may be cheaper than what we recommend.
-          expect(line.optimisedCost, where).toBeLessThanOrEqual(option.monthlyCost + tolerance);
+          // A cheaper option may be shown only when the gap is too small to act on: up to
+          // one threshold for a better tier, plus one for not being worth the move.
+          expect(line.optimisedCost, where).toBeLessThanOrEqual(option.monthlyCost + tolerance + 2 * MIN_SAVING_TO_CHANGE_MODEL);
         }
       });
 

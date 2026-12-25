@@ -59,6 +59,21 @@ export const EASY_REQUEST_SHARE: Readonly<Record<TaskType, number>> = {
   agentic: 0.1,
 };
 
+/**
+ * Smallest monthly saving in USD that justifies moving a line to another model, or
+ * adding a second one. Either change means new prompts, tests and monitoring, so a
+ * few dollars a month is not worth suggesting. Caching and batch keep the same model,
+ * so they are reported however small they are.
+ */
+export const MIN_SAVING_TO_CHANGE_MODEL = 50;
+
+/**
+ * A model from a better tier wins if it costs at most this much more than the cheapest
+ * one, as long as the gap is also under MIN_SAVING_TO_CHANGE_MODEL. Nobody should give
+ * up quality to save ten cents a month.
+ */
+export const NEAR_TIE = 0.1;
+
 /** Meterline's committed-use discount, applied to the optimised bill and reported separately. */
 export const COMMITTED_DISCOUNT = 0.2;
 
