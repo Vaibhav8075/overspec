@@ -22,3 +22,13 @@ Prices in the engine tests are made up and round, so the expected totals can be 
 | `src/lib/catalogue/models.test.ts` | Every catalogue entry is valid and sourced, ids are unique, and at least six providers have a flagship and a small model |
 | `src/lib/catalogue/sources.test.ts` | Every price in the code appears in `PRICING_SOURCES.md` with the same value |
 | `src/lib/catalogue/tiers.test.ts` | Tiers follow from the published scores and the stated cut-offs, and match `MODEL_TIERS.md` |
+
+## Form
+
+| File | What it covers |
+|---|---|
+| `src/lib/form/numbers.test.ts` | Reading numbers as people type them ("40k", "40,000") and converting percentages to shares |
+| `src/lib/form/draft.test.ts` | Turning what was typed into a workload and back |
+| `src/lib/form/validate.test.ts` | Each field gets its own error message, and a model that left the catalogue is refused |
+| `src/lib/form/storage.test.ts` | Saved entries come back after a reload, and corrupt or old data is ignored |
+| `src/lib/form/bill.test.ts` | The figures, names and price sources the result shows |
