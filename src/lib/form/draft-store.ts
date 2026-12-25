@@ -8,6 +8,8 @@ import { DRAFT_KEY, restoreDraft, serialiseDraft } from "./storage";
  * that, which avoids a hydration mismatch.
  */
 let current: Draft | null = null;
+/** Set when a shared report was opened in the form, so the form can offer to undo it. */
+let arrival: { previous: Draft } | null = null;
 const listeners = new Set<() => void>();
 
 /** Storage can be blocked by privacy settings or full. The form must still work. */
@@ -39,9 +41,21 @@ function subscribe(listener: () => void): () => void {
 
 function setDraft(draft: Draft): void {
   if (draft === current) return;
+  arrival = null;
   current = draft;
   save(draft);
   listeners.forEach((listener) => listener());
+}
+
+/** Loads a shared report's setup into the form. Whatever was there can be brought back. */
+export function openInForm(draft: Draft): void {
+  const previous = getDraft();
+  setDraft(draft);
+  arrival = { previous };
+}
+
+export function getArrival(): { previous: Draft } | null {
+  return arrival;
 }
 
 export function useDraft(): [Draft, (draft: Draft) => void] {
