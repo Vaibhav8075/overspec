@@ -56,6 +56,21 @@ describe("MODEL_TIERS", () => {
     },
   );
 
+  it("follows the rank cut-offs and the effort rule for chat", () => {
+    const ranked = placements.filter((placement) => placement.task === "chat");
+    expect(ranked.length).toBeGreaterThan(8);
+    for (const { id, tier, evidence } of ranked) {
+      const rank = Number(/Text Arena: rank (\d+)/.exec(evidence)?.[1]);
+      const band = [20, 84, 148].findIndex((last) => rank <= last);
+      expect(band, `${id} has no usable rank`).toBeGreaterThanOrEqual(0);
+      const general = MODEL_TIERS[id].classification?.evidence ?? "";
+      const waived = Number(/v5\.1: ([\d.]+) at medium effort/.exec(general)?.[1] ?? 0) >= 45;
+      const drops = !/at medium effort/.test(evidence) && !waived;
+      const expected = Math.min(band + (drops ? 1 : 0), QUALITY_TIERS.length - 1);
+      expect(tier, `${id}: ${evidence}`).toBe(QUALITY_TIERS[expected]);
+    }
+  });
+
   it("documents every placement, with its source, in MODEL_TIERS.md", () => {
     for (const { id, task, evidence, source } of placements) {
       const name = byId.get(id)?.name;

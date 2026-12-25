@@ -8,7 +8,7 @@ import type { TaskType } from "../domain/workload";
  * 1. The medium-effort score is used where one is published. High and max effort
  *    spend many more output tokens than the user told us about.
  * 2. A score published only at high, xhigh or max effort counts one tier lower than its
- *    band. At that effort a cheap model stops being cheap per task. Arena ranks most
+ *    band, and so does a score whose effort is not stated. At high effort a cheap model stops being cheap per task. Arena ranks most
  *    models only at high effort, so for chat this is waived when the model's medium-effort
  *    Intelligence Index is in the frontier band (45 or more).
  */
@@ -42,6 +42,9 @@ const AA_PAGES: Record<string, string> = {
 
 type Row = [modelId: string, tier: QualityTier, evidence: string, judgement?: string, source?: string];
 
+const UNSTATED =
+  "The score falls in the strong band but its effort is not stated, so it counts one tier lower.";
+
 /** Rule 2 applied: the band the score falls in, and why the tier is lower. */
 function lowered(band: QualityTier): string {
   return `The score falls in the ${band} band but is published only above medium effort, so it counts one tier lower.`;
@@ -55,11 +58,11 @@ const CHAT: Row[] = [
   ["claude-sonnet-5-6", "frontier", "Text Arena: rank 20 at medium effort"],
   ["gemini-helium", "strong", "Text Arena: rank 14 at xhigh effort", lowered("frontier")],
   ["claude-opus-5-6", "frontier", "Text Arena: rank 19 at medium effort"],
-  ["together/glm-5.3-flash", "strong", "Text Arena: rank 45, effort not stated", "Arena does not name the effort, so the rank is taken as it stands. If it was run at max effort this would be basic."],
+  ["together/glm-5.3-flash", "basic", "Text Arena: rank 45, effort not stated", UNSTATED],
   ["gpt-6.1-terra", "basic", "Text Arena: rank 48 at max effort", lowered("strong")],
   ["gpt-6.2-sol", "strong", "Text Arena: rank 66 at max effort", "Frontier on every other task here, but chat voters prefer other models."],
   ["deepseek-v4-pro", "basic", "Text Arena: rank 68 at high effort", lowered("strong")],
-  ["gemini-3.5-flash-lite", "strong", "Text Arena: rank 84, effort not stated"],
+  ["gemini-3.5-flash-lite", "basic", "Text Arena: rank 84, effort not stated", UNSTATED],
   ["mistral-5-flash", "basic", "Text Arena: rank 103 at max effort"],
   ["gpt-6-luna", "basic", "Text Arena: rank 111 at max effort"],
   ["deepseek-flash", "basic", "Text Arena: rank 118 for its predecessor, V4 Flash", "V4.1 Flash has no Arena rank yet, so the older version stands in for it."],
