@@ -14,7 +14,7 @@ const DEEPSEEK = "https://api-docs.deepseek.com/quick_start/pricing";
 const TOGETHER = "https://www.together.ai/pricing";
 
 type Prices = Pick<Model, "id" | "name" | "size" | "inputPrice" | "outputPrice"> &
-  Partial<Pick<Model, "note" | "legacy">> & {
+  Partial<Pick<Model, "note" | "legacy" | "longPrompt" | "contextTokens">> & {
     cacheRead?: number;
     /** Shortest prefix the provider caches for this model. */
     minPrefix?: number;
@@ -126,17 +126,18 @@ function together({ cacheRead, ...model }: Prices): Model {
 
 const SHUTDOWN_NOTE = "OpenAI shuts this model down on 14 January 2027, so a move is needed anyway.";
 const GEMINI_4_NOTE = "From 12 January 2027 Google charges 1.25x input for cache writes, which will trim the caching saving.";
-const LONG_PROMPT_NOTE = "Requests over 272,000 input tokens cost more than the price used here.";
+/** OpenAI bills the whole request at these rates once its input passes 272,000 tokens. */
+const OPENAI_LONG_PROMPT = { aboveTokens: 272_000, inputMultiplier: 2, outputMultiplier: 1.5 };
 
 /** List prices in USD per million tokens, standard speed and global routing. */
 export const MODELS: readonly Model[] = [
-  openai({ id: "gpt-6.3-astra", name: "GPT-6.3 Astra", size: "flagship", inputPrice: 8, outputPrice: 40, cacheRead: 0.4, note: LONG_PROMPT_NOTE }),
-  openai({ id: "gpt-6.2-sol", name: "GPT-6.2 Sol", size: "mid", inputPrice: 2, outputPrice: 10, cacheRead: 0.1, note: LONG_PROMPT_NOTE }),
-  openai({ id: "gpt-6.1-terra", name: "GPT-6.1 Terra", size: "mid", inputPrice: 1, outputPrice: 5, cacheRead: 0.05, note: LONG_PROMPT_NOTE }),
-  openai({ id: "gpt-6-luna", name: "GPT-6 Luna", size: "small", inputPrice: 0.1, outputPrice: 0.5, cacheRead: 0.01, note: LONG_PROMPT_NOTE }),
-  olderOpenai({ id: "gpt-5.6-sol", name: "GPT-5.6 Sol", size: "flagship", inputPrice: 5, outputPrice: 30, cacheRead: 0.5, cacheWrite: 6.25, note: LONG_PROMPT_NOTE }),
-  olderOpenai({ id: "gpt-5.5", name: "GPT-5.5", size: "flagship", inputPrice: 5, outputPrice: 30, cacheRead: 0.5, note: LONG_PROMPT_NOTE }),
-  olderOpenai({ id: "gpt-5.4", name: "GPT-5.4", size: "flagship", inputPrice: 2.5, outputPrice: 15, cacheRead: 0.25, note: LONG_PROMPT_NOTE }),
+  openai({ id: "gpt-6.3-astra", name: "GPT-6.3 Astra", size: "flagship", inputPrice: 8, outputPrice: 40, cacheRead: 0.4, longPrompt: OPENAI_LONG_PROMPT }),
+  openai({ id: "gpt-6.2-sol", name: "GPT-6.2 Sol", size: "mid", inputPrice: 2, outputPrice: 10, cacheRead: 0.1, longPrompt: OPENAI_LONG_PROMPT }),
+  openai({ id: "gpt-6.1-terra", name: "GPT-6.1 Terra", size: "mid", inputPrice: 1, outputPrice: 5, cacheRead: 0.05, longPrompt: OPENAI_LONG_PROMPT }),
+  openai({ id: "gpt-6-luna", name: "GPT-6 Luna", size: "small", inputPrice: 0.1, outputPrice: 0.5, cacheRead: 0.01, longPrompt: OPENAI_LONG_PROMPT }),
+  olderOpenai({ id: "gpt-5.6-sol", name: "GPT-5.6 Sol", size: "flagship", inputPrice: 5, outputPrice: 30, cacheRead: 0.5, cacheWrite: 6.25, longPrompt: OPENAI_LONG_PROMPT }),
+  olderOpenai({ id: "gpt-5.5", name: "GPT-5.5", size: "flagship", inputPrice: 5, outputPrice: 30, cacheRead: 0.5, longPrompt: OPENAI_LONG_PROMPT }),
+  olderOpenai({ id: "gpt-5.4", name: "GPT-5.4", size: "flagship", inputPrice: 2.5, outputPrice: 15, cacheRead: 0.25, longPrompt: OPENAI_LONG_PROMPT }),
   olderOpenai({ id: "gpt-5.4-mini", name: "GPT-5.4 mini", size: "small", inputPrice: 0.75, outputPrice: 4.5, cacheRead: 0.075 }),
   olderOpenai({ id: "gpt-4.1", name: "GPT-4.1", size: "flagship", inputPrice: 2, outputPrice: 8, cacheRead: 0.5, note: SHUTDOWN_NOTE }),
   olderOpenai({ id: "gpt-4.1-mini", name: "GPT-4.1 mini", size: "small", inputPrice: 0.4, outputPrice: 1.6, cacheRead: 0.1, note: SHUTDOWN_NOTE }),
@@ -146,7 +147,7 @@ export const MODELS: readonly Model[] = [
   anthropic({ id: "claude-fable-5-2", name: "Claude Fable 5.2", size: "flagship", inputPrice: 8, outputPrice: 40, cacheRead: 0.2 }),
   anthropic({ id: "claude-opus-5-6", name: "Claude Opus 5.6", size: "flagship", inputPrice: 4, outputPrice: 20, cacheRead: 0.2 }),
   anthropic({ id: "claude-sonnet-5-6", name: "Claude Sonnet 5.6", size: "mid", inputPrice: 2, outputPrice: 10, cacheRead: 0.1 }),
-  anthropic({ id: "claude-haiku-5-5", name: "Claude Haiku 5.5", size: "small", inputPrice: 0.1, outputPrice: 0.5, cacheRead: 0.01, note: "Prompts over 100,000 tokens cost five times the price used here." }),
+  anthropic({ id: "claude-haiku-5-5", name: "Claude Haiku 5.5", size: "small", inputPrice: 0.1, outputPrice: 0.5, cacheRead: 0.01, longPrompt: { aboveTokens: 100_000, inputMultiplier: 5, outputMultiplier: 5 } }),
   anthropic({ id: "claude-opus-5", name: "Claude Opus 5", size: "flagship", inputPrice: 5, outputPrice: 25, cacheRead: 0.5, legacy: true }),
   anthropic({ id: "claude-sonnet-4-6", name: "Claude Sonnet 4.6", size: "mid", inputPrice: 3, outputPrice: 15, cacheRead: 0.3, minPrefix: 1024, legacy: true }),
   anthropic({ id: "claude-haiku-4-5", name: "Claude Haiku 4.5", size: "small", inputPrice: 1, outputPrice: 5, cacheRead: 0.1, minPrefix: 4096, legacy: true }),
@@ -166,5 +167,5 @@ export const MODELS: readonly Model[] = [
 
   together({ id: "together/muse-spark-open", name: "Muse Spark Open 816B", size: "flagship", inputPrice: 1.25, outputPrice: 4.25, cacheRead: 0.15 }),
   together({ id: "together/glm-5.3-flash", name: "GLM-5.3 Flash", size: "mid", inputPrice: 0.15, outputPrice: 0.5, cacheRead: 0.03 }),
-  together({ id: "together/qwen3.5-9b", name: "Qwen3.5 9B", size: "small", inputPrice: 0.17, outputPrice: 0.25 }),
+  together({ id: "together/qwen3.5-9b", name: "Qwen3.5 9B", size: "small", inputPrice: 0.17, outputPrice: 0.25, contextTokens: 262_144 }),
 ];

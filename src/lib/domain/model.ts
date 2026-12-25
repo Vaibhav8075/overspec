@@ -23,6 +23,14 @@ export const deferredPricingSchema = z.object({
   source: officialPage,
 });
 
+/** Some providers charge the whole request more once its input passes a threshold. */
+export const longPromptSchema = z.object({
+  aboveTokens: z.number().int().positive(),
+  /** Applies to fresh input, cache reads and cache writes. */
+  inputMultiplier: z.number().min(1),
+  outputMultiplier: z.number().min(1),
+});
+
 /**
  * One model with its list prices. `source` and `checkedOn` are required so that
  * no price can enter the catalogue without a page to verify it against.
@@ -38,6 +46,9 @@ export const modelSchema = z.object({
   caching: cachePricingSchema.optional(),
   /** Absent when the provider gives no discount for work that can wait. */
   deferred: deferredPricingSchema.optional(),
+  longPrompt: longPromptSchema.optional(),
+  /** Longest request the model accepts, recorded where it is short enough to matter. */
+  contextTokens: z.number().int().positive().optional(),
   /** Older model: users may be on it today, but it is never recommended. */
   legacy: z.boolean().optional(),
   /** A pricing condition the user should know about, in one sentence. */

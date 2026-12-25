@@ -29,6 +29,18 @@ describe("PRICING_SOURCES.md", () => {
         `- Prompt caching (${model.name}): write ${usd(model.caching.writePrice)} / read ${usd(model.caching.readPrice)} per 1M tokens -- ${model.caching.source} -- checked ${model.checkedOn}`,
       );
     }
+    if (model.longPrompt) {
+      const { aboveTokens, inputMultiplier, outputMultiplier } = model.longPrompt;
+      const label = `${model.name}, over ${aboveTokens.toLocaleString("en-US")} input tokens`;
+      expect(lines).toContain(
+        `- Long prompts (${label}): input ${usd(model.inputPrice * inputMultiplier)} / output ${usd(model.outputPrice * outputMultiplier)} per 1M tokens -- ${model.source} -- checked ${model.checkedOn}`,
+      );
+      if (model.caching) {
+        expect(lines).toContain(
+          `- Long prompts, caching (${label}): write ${usd(model.caching.writePrice * inputMultiplier)} / read ${usd(model.caching.readPrice * inputMultiplier)} per 1M tokens -- ${model.source} -- checked ${model.checkedOn}`,
+        );
+      }
+    }
     if (model.deferred) {
       const kind = model.deferred.kind === "batch" ? "Batch" : "Off-peak";
       const { multiplier } = model.deferred;

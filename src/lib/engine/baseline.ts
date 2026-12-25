@@ -1,7 +1,7 @@
 import type { Model } from "../domain/model";
 import type { WorkloadLine } from "../domain/workload";
 
-const TOKENS_PER_PRICE_UNIT = 1_000_000;
+export const TOKENS_PER_PRICE_UNIT = 1_000_000;
 
 export interface LineCost {
   lineId: string;
@@ -27,11 +27,31 @@ export class UnknownModelError extends Error {
   }
 }
 
+/** The model at the prices a request of this length pays. Usually the model itself. */
+export function pricedFor(model: Model, inputTokens: number): Model {
+  const { longPrompt, caching } = model;
+  if (!longPrompt || inputTokens <= longPrompt.aboveTokens) return model;
+  const { inputMultiplier, outputMultiplier } = longPrompt;
+  return {
+    ...model,
+    inputPrice: model.inputPrice * inputMultiplier,
+    outputPrice: model.outputPrice * outputMultiplier,
+    ...(caching && {
+      caching: {
+        ...caching,
+        readPrice: caching.readPrice * inputMultiplier,
+        writePrice: caching.writePrice * inputMultiplier,
+      },
+    }),
+  };
+}
+
 /** Monthly list-price cost of one line in USD, before any optimisation. */
 export function lineCost(line: CostInputs, model: Model): LineCost {
   const perRequestToMonthly = line.requestsPerMonth / TOKENS_PER_PRICE_UNIT;
-  const inputCost = line.inputTokens * model.inputPrice * perRequestToMonthly;
-  const outputCost = line.outputTokens * model.outputPrice * perRequestToMonthly;
+  const { inputPrice, outputPrice } = pricedFor(model, line.inputTokens);
+  const inputCost = line.inputTokens * inputPrice * perRequestToMonthly;
+  const outputCost = line.outputTokens * outputPrice * perRequestToMonthly;
   return { lineId: line.id, inputCost, outputCost, total: inputCost + outputCost };
 }
 

@@ -14,24 +14,38 @@ Not modelled anywhere: free tiers, faster or slower service tiers, regional surc
 
 - GPT-6.3 Astra: input $8.00 / output $40.00 per 1M tokens -- https://developers.openai.com/api/docs/pricing -- checked 2026-12-25
 - Prompt caching (GPT-6.3 Astra): write $10.00 / read $0.40 per 1M tokens -- https://developers.openai.com/api/docs/pricing -- checked 2026-12-25
+- Long prompts (GPT-6.3 Astra, over 272,000 input tokens): input $16.00 / output $60.00 per 1M tokens -- https://developers.openai.com/api/docs/pricing -- checked 2026-12-25
+- Long prompts, caching (GPT-6.3 Astra, over 272,000 input tokens): write $20.00 / read $0.80 per 1M tokens -- https://developers.openai.com/api/docs/pricing -- checked 2026-12-25
 - Batch (GPT-6.3 Astra): input $4.00 / output $20.00 per 1M tokens -- https://developers.openai.com/api/docs/pricing -- checked 2026-12-25
 - GPT-6.2 Sol: input $2.00 / output $10.00 per 1M tokens -- https://developers.openai.com/api/docs/pricing -- checked 2026-12-25
 - Prompt caching (GPT-6.2 Sol): write $2.50 / read $0.10 per 1M tokens -- https://developers.openai.com/api/docs/pricing -- checked 2026-12-25
+- Long prompts (GPT-6.2 Sol, over 272,000 input tokens): input $4.00 / output $15.00 per 1M tokens -- https://developers.openai.com/api/docs/pricing -- checked 2026-12-25
+- Long prompts, caching (GPT-6.2 Sol, over 272,000 input tokens): write $5.00 / read $0.20 per 1M tokens -- https://developers.openai.com/api/docs/pricing -- checked 2026-12-25
 - Batch (GPT-6.2 Sol): input $1.00 / output $5.00 per 1M tokens -- https://developers.openai.com/api/docs/pricing -- checked 2026-12-25
 - GPT-6.1 Terra: input $1.00 / output $5.00 per 1M tokens -- https://developers.openai.com/api/docs/pricing -- checked 2026-12-25
 - Prompt caching (GPT-6.1 Terra): write $1.25 / read $0.05 per 1M tokens -- https://developers.openai.com/api/docs/pricing -- checked 2026-12-25
+- Long prompts (GPT-6.1 Terra, over 272,000 input tokens): input $2.00 / output $7.50 per 1M tokens -- https://developers.openai.com/api/docs/pricing -- checked 2026-12-25
+- Long prompts, caching (GPT-6.1 Terra, over 272,000 input tokens): write $2.50 / read $0.10 per 1M tokens -- https://developers.openai.com/api/docs/pricing -- checked 2026-12-25
 - Batch (GPT-6.1 Terra): input $0.50 / output $2.50 per 1M tokens -- https://developers.openai.com/api/docs/pricing -- checked 2026-12-25
 - GPT-6 Luna: input $0.10 / output $0.50 per 1M tokens -- https://developers.openai.com/api/docs/pricing -- checked 2026-12-25
 - Prompt caching (GPT-6 Luna): write $0.125 / read $0.01 per 1M tokens -- https://developers.openai.com/api/docs/pricing -- checked 2026-12-25
+- Long prompts (GPT-6 Luna, over 272,000 input tokens): input $0.20 / output $0.75 per 1M tokens -- https://developers.openai.com/api/docs/pricing -- checked 2026-12-25
+- Long prompts, caching (GPT-6 Luna, over 272,000 input tokens): write $0.25 / read $0.02 per 1M tokens -- https://developers.openai.com/api/docs/pricing -- checked 2026-12-25
 - Batch (GPT-6 Luna): input $0.05 / output $0.25 per 1M tokens -- https://developers.openai.com/api/docs/pricing -- checked 2026-12-25
 - GPT-5.6 Sol: input $5.00 / output $30.00 per 1M tokens -- https://developers.openai.com/api/docs/models/gpt-5.6-sol -- checked 2026-12-25
 - Prompt caching (GPT-5.6 Sol): write $6.25 / read $0.50 per 1M tokens -- https://developers.openai.com/api/docs/models/gpt-5.6-sol -- checked 2026-12-25
+- Long prompts (GPT-5.6 Sol, over 272,000 input tokens): input $10.00 / output $45.00 per 1M tokens -- https://developers.openai.com/api/docs/models/gpt-5.6-sol -- checked 2026-12-25
+- Long prompts, caching (GPT-5.6 Sol, over 272,000 input tokens): write $12.50 / read $1.00 per 1M tokens -- https://developers.openai.com/api/docs/models/gpt-5.6-sol -- checked 2026-12-25
 - Batch (GPT-5.6 Sol): input $2.50 / output $15.00 per 1M tokens -- https://developers.openai.com/api/docs/guides/batch -- checked 2026-12-25
 - GPT-5.5: input $5.00 / output $30.00 per 1M tokens -- https://developers.openai.com/api/docs/models/gpt-5.5 -- checked 2026-12-25
 - Prompt caching (GPT-5.5): write $5.00 / read $0.50 per 1M tokens -- https://developers.openai.com/api/docs/models/gpt-5.5 -- checked 2026-12-25
+- Long prompts (GPT-5.5, over 272,000 input tokens): input $10.00 / output $45.00 per 1M tokens -- https://developers.openai.com/api/docs/models/gpt-5.5 -- checked 2026-12-25
+- Long prompts, caching (GPT-5.5, over 272,000 input tokens): write $10.00 / read $1.00 per 1M tokens -- https://developers.openai.com/api/docs/models/gpt-5.5 -- checked 2026-12-25
 - Batch (GPT-5.5): input $2.50 / output $15.00 per 1M tokens -- https://developers.openai.com/api/docs/guides/batch -- checked 2026-12-25
 - GPT-5.4: input $2.50 / output $15.00 per 1M tokens -- https://developers.openai.com/api/docs/models/gpt-5.4 -- checked 2026-12-25
 - Prompt caching (GPT-5.4): write $2.50 / read $0.25 per 1M tokens -- https://developers.openai.com/api/docs/models/gpt-5.4 -- checked 2026-12-25
+- Long prompts (GPT-5.4, over 272,000 input tokens): input $5.00 / output $22.50 per 1M tokens -- https://developers.openai.com/api/docs/models/gpt-5.4 -- checked 2026-12-25
+- Long prompts, caching (GPT-5.4, over 272,000 input tokens): write $5.00 / read $0.50 per 1M tokens -- https://developers.openai.com/api/docs/models/gpt-5.4 -- checked 2026-12-25
 - Batch (GPT-5.4): input $1.25 / output $7.50 per 1M tokens -- https://developers.openai.com/api/docs/guides/batch -- checked 2026-12-25
 - GPT-5.4 mini: input $0.75 / output $4.50 per 1M tokens -- https://developers.openai.com/api/docs/models/gpt-5.4-mini -- checked 2026-12-25
 - Prompt caching (GPT-5.4 mini): write $0.75 / read $0.075 per 1M tokens -- https://developers.openai.com/api/docs/models/gpt-5.4-mini -- checked 2026-12-25
@@ -51,7 +65,7 @@ Not modelled anywhere: free tiers, faster or slower service tiers, regional surc
 
 Notes:
 
-- Standard speed, short context, global routing. A request with more than 272,000 input tokens is billed at higher rates on the models that carry a long-prompt note in the app; Overspec does not model that surcharge.
+- Standard speed, short context, global routing. A request with more than 272,000 input tokens is billed at the long-prompt rates for all of its tokens. For GPT-5.6 Sol, GPT-5.5 and GPT-5.4 the pages give the 2x input and 1.5x output rates but do not mention cached tokens, so the long-prompt caching prices for those three are our assumption that they follow the input rate.
 - Cache writes are the 30-minute kind, at 1.25x input. The 12-hour kind costs 2.5x and is not modelled. Models older than GPT-5.6 have no write charge, so their write price equals input. Caching rules: https://developers.openai.com/api/docs/guides/prompt-caching
 - For the four current models the batch price list also halves cached input, so both discounts are applied together. The pages for older models do not say that, so Overspec does not combine them there.
 - GPT-4.1, GPT-4.1 mini, GPT-4o and GPT-4o mini shut down on 14 January 2027: https://developers.openai.com/api/docs/deprecations
@@ -70,6 +84,8 @@ Notes:
 - Batch (Claude Sonnet 5.6): input $1.00 / output $5.00 per 1M tokens -- https://platform.claude.com/docs/en/about-claude/pricing -- checked 2026-12-25
 - Claude Haiku 5.5: input $0.10 / output $0.50 per 1M tokens -- https://platform.claude.com/docs/en/about-claude/pricing -- checked 2026-12-25
 - Prompt caching (Claude Haiku 5.5): write $0.125 / read $0.01 per 1M tokens -- https://platform.claude.com/docs/en/about-claude/pricing -- checked 2026-12-25
+- Long prompts (Claude Haiku 5.5, over 100,000 input tokens): input $0.50 / output $2.50 per 1M tokens -- https://platform.claude.com/docs/en/about-claude/pricing -- checked 2026-12-25
+- Long prompts, caching (Claude Haiku 5.5, over 100,000 input tokens): write $0.625 / read $0.05 per 1M tokens -- https://platform.claude.com/docs/en/about-claude/pricing -- checked 2026-12-25
 - Batch (Claude Haiku 5.5): input $0.05 / output $0.25 per 1M tokens -- https://platform.claude.com/docs/en/about-claude/pricing -- checked 2026-12-25
 - Claude Opus 5: input $5.00 / output $25.00 per 1M tokens -- https://platform.claude.com/docs/en/about-claude/pricing -- checked 2026-12-25
 - Prompt caching (Claude Opus 5): write $6.25 / read $0.50 per 1M tokens -- https://platform.claude.com/docs/en/about-claude/pricing -- checked 2026-12-25
@@ -85,7 +101,7 @@ Notes:
 
 - Cache writes are the 5-minute kind, at 1.25x input. One-hour writes cost 2x and are not modelled.
 - Anthropic states that batch and caching discounts combine, so both are applied.
-- Claude Haiku 5.5 costs five times as much on prompts over 100,000 tokens. Overspec uses the lower rate and shows a note.
+- Claude Haiku 5.5 charges five times as much for everything in a request whose prompt is over 100,000 tokens. The other current Claude models have no such step.
 - Shortest prompt that can be cached (512, 1,024 or 4,096 tokens depending on the model): https://platform.claude.com/docs/en/build-with-claude/prompt-caching
 
 ## Google
