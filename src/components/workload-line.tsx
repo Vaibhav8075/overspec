@@ -1,23 +1,8 @@
-import type { QualityRequirement, TaskType } from "@/lib/domain/workload";
+import { QUALITY_LABELS, TASK_LABELS } from "@/lib/domain/names";
 import type { DraftField, DraftLine } from "@/lib/form/draft";
 import type { ModelGroup } from "@/lib/form/model-groups";
 import { MODEL_GONE } from "@/lib/form/validate";
 import { FieldError, SelectField, TextField } from "./form-fields";
-
-const TASKS: Record<TaskType, string> = {
-  chat: "Chat",
-  classification: "Classification or extraction",
-  summarisation: "Summarisation",
-  code: "Code generation",
-  rag: "Q&A over your documents (RAG)",
-  agentic: "Agent with several steps",
-};
-
-const QUALITY: Record<QualityRequirement, { name: string; meaning: string }> = {
-  frontier: { name: "Must stay frontier", meaning: "Mistakes are costly" },
-  "good-enough": { name: "Good enough is fine", meaning: "Solid, not the very best" },
-  cheapest: { name: "Cheapest that works", meaning: "Simple, or checked later" },
-};
 
 /** Field ids are predictable so the form can move focus to the first error. */
 export function fieldId(lineId: string, field: DraftField): string {
@@ -126,7 +111,7 @@ export function WorkloadLineFields({
           error={errors.taskType}
           onValue={(taskType) => onChange({ taskType })}
         >
-          {Object.entries(TASKS).map(([value, name]) => (
+          {Object.entries(TASK_LABELS).map(([value, name]) => (
             <option key={value} value={value}>
               {name}
             </option>
@@ -156,7 +141,7 @@ export function WorkloadLineFields({
           aria-describedby={errors.quality && `${qualityId}-error`}
         >
           <legend className="mb-1 font-semibold">How good do the answers need to be?</legend>
-          {Object.entries(QUALITY).map(([value, { name, meaning }], index) => (
+          {Object.entries(QUALITY_LABELS).map(([value, { name, meaning }], index) => (
             <label key={value} className="flex min-h-11 items-center gap-3 py-1 leading-snug">
               <input
                 type="radio"
