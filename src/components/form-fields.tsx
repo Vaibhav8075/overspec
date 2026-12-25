@@ -5,11 +5,13 @@ interface FieldProps {
   label: ReactNode;
   help?: string;
   error?: string;
+  /** True when the description did not say, so the value is our estimate. */
+  guessed?: boolean;
 }
 
 /** Ids of the texts a screen reader should read out with the field. */
-export function describedBy({ id, help, error }: Omit<FieldProps, "label">): string | undefined {
-  return [error && `${id}-error`, help && `${id}-help`].filter(Boolean).join(" ") || undefined;
+export function describedBy({ id, help, error, guessed }: Omit<FieldProps, "label">): string | undefined {
+  return [error && `${id}-error`, guessed && `${id}-guessed`, help && `${id}-help`].filter(Boolean).join(" ") || undefined;
 }
 
 export function FieldError({ id, error }: { id: string; error?: string }) {
@@ -21,7 +23,15 @@ export function FieldError({ id, error }: { id: string; error?: string }) {
   );
 }
 
-function FieldShell({ id, label, help, error, children }: FieldProps & { children: ReactNode }) {
+export function Guessed({ id }: { id: string }) {
+  return (
+    <p id={`${id}-guessed`} className="mt-1.5 text-base font-semibold">
+      Our estimate
+    </p>
+  );
+}
+
+function FieldShell({ id, label, help, error, guessed, children }: FieldProps & { children: ReactNode }) {
   return (
     <div className="min-w-0">
       <label htmlFor={id} className="mb-1.5 block font-semibold">
@@ -29,6 +39,7 @@ function FieldShell({ id, label, help, error, children }: FieldProps & { childre
       </label>
       {children}
       <FieldError id={id} error={error} />
+      {guessed && <Guessed id={id} />}
       {help && (
         <p id={`${id}-help`} className="mt-1.5 text-pretty text-base leading-snug text-soft">
           {help}
@@ -45,17 +56,17 @@ type TextFieldProps = FieldProps &
   };
 
 /** A text input. Numbers use it too, so "40k" can be typed and clearing it leaves it empty. */
-export function TextField({ id, label, help, error, suffix, onText, ...input }: TextFieldProps) {
+export function TextField({ id, label, help, error, guessed, suffix, onText, ...input }: TextFieldProps) {
   return (
-    <FieldShell id={id} label={label} help={help} error={error}>
+    <FieldShell id={id} label={label} help={help} error={error} guessed={guessed}>
       <div className="relative">
         <input
           {...input}
           id={id}
-          className={`field ${suffix ? "pr-9" : ""}`}
+          className={`field ${guessed ? "field-guessed" : ""} ${suffix ? "pr-9" : ""}`}
           autoComplete="off"
           aria-invalid={error ? true : undefined}
-          aria-describedby={describedBy({ id, help, error })}
+          aria-describedby={describedBy({ id, help, error, guessed })}
           onChange={(event) => onText(event.target.value)}
         />
         {suffix && (
@@ -75,16 +86,16 @@ type SelectFieldProps = FieldProps & {
   children: ReactNode;
 };
 
-export function SelectField({ id, label, help, error, value, prompt, onValue, children }: SelectFieldProps) {
+export function SelectField({ id, label, help, error, guessed, value, prompt, onValue, children }: SelectFieldProps) {
   return (
-    <FieldShell id={id} label={label} help={help} error={error}>
+    <FieldShell id={id} label={label} help={help} error={error} guessed={guessed}>
       <select
         id={id}
-        className="field"
+        className={`field ${guessed ? "field-guessed" : ""}`}
         value={value}
         required
         aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy({ id, help, error })}
+        aria-describedby={describedBy({ id, help, error, guessed })}
         onChange={(event) => onValue(event.target.value)}
       >
         <option value="" disabled>
