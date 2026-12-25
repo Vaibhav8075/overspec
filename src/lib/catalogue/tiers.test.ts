@@ -14,6 +14,15 @@ const placements = Object.entries(MODEL_TIERS).flatMap(([id, tasks]) =>
   }),
 );
 
+/** The cut-offs written down in MODEL_TIERS.md: lowest score for frontier, strong and basic. */
+const BANDS = {
+  code: { metric: /FrontierCode-AA 2\.0: ([\d.]+)%/, from: [36, 20, 10] },
+  agentic: { metric: /Terminal-Bench 4\.1: ([\d.]+)%/, from: [50, 39, 15] },
+  summarisation: { metric: /GDP\.pdf v1\.1: ([\d.]+)%/, from: [38, 34, 22] },
+  rag: { metric: /GDP\.pdf v1\.1: ([\d.]+)%/, from: [38, 34, 22] },
+  classification: { metric: /Intelligence Index v5\.1: ([\d.]+)/, from: [45, 30, 15] },
+};
+
 describe("MODEL_TIERS", () => {
   it("only places models that are in the catalogue and still sold as current", () => {
     for (const id of Object.keys(MODEL_TIERS)) {
@@ -29,12 +38,23 @@ describe("MODEL_TIERS", () => {
     }
   });
 
-  it("caps models measured only above medium effort at strong, outside chat", () => {
-    for (const { id, task, tier, evidence } of placements) {
-      if (task === "chat" || !/at (high|xhigh|max) effort/.test(evidence)) continue;
-      expect(tier, `${id} / ${task}`).not.toBe("frontier");
-    }
-  });
+  it.each(["code", "agentic", "summarisation", "rag", "classification"] as const)(
+    "follows the published cut-offs and the effort rule for %s",
+    (task) => {
+      const scored = placements.filter((placement) => placement.task === task && BANDS[task].metric.test(placement.evidence));
+      expect(scored.length).toBeGreaterThan(8);
+      for (const { id, tier, evidence } of scored) {
+        const score = Number(BANDS[task].metric.exec(evidence)?.[1]);
+        const band = BANDS[task].from.findIndex((minimum) => score >= minimum);
+        expect(band, `${id} is below the basic line`).toBeGreaterThanOrEqual(0);
+        const factual = task !== "rag" || Number(/Omniscience: ([\d.]+)/.exec(evidence)?.[1] ?? 0) >= 30;
+        const beforeEffort = band === 0 && !factual ? 1 : band;
+        const highEffortOnly = /at (high|xhigh|max) effort/.test(evidence);
+        const expected = Math.min(beforeEffort + (highEffortOnly ? 1 : 0), QUALITY_TIERS.length - 1);
+        expect(tier, `${id}: ${evidence}`).toBe(QUALITY_TIERS[expected]);
+      }
+    },
+  );
 
   it("documents every placement, with its source, in MODEL_TIERS.md", () => {
     for (const { id, task, evidence, source } of placements) {

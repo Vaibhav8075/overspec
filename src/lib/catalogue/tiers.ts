@@ -7,8 +7,9 @@ import type { TaskType } from "../domain/workload";
  *
  * 1. The medium-effort score is used where one is published. High and max effort
  *    spend many more output tokens than the user told us about.
- * 2. A model measured only at high or max effort is capped at "strong". Arena ranks most
- *    models only at high effort, so for chat the cap is lifted when the model's medium-effort
+ * 2. A score published only at high, xhigh or max effort counts one tier lower than its
+ *    band. At that effort a cheap model stops being cheap per task. Arena ranks most
+ *    models only at high effort, so for chat this is waived when the model's medium-effort
  *    Intelligence Index is in the frontier band (45 or more).
  */
 
@@ -41,20 +42,23 @@ const AA_PAGES: Record<string, string> = {
 
 type Row = [modelId: string, tier: QualityTier, evidence: string, judgement?: string, source?: string];
 
-const CAPPED = "Measured only at high or max effort, so it cannot be placed above strong.";
+/** Rule 2 applied: the band the score falls in, and why the tier is lower. */
+function lowered(band: QualityTier): string {
+  return `The score falls in the ${band} band but is published only above medium effort, so it counts one tier lower.`;
+}
 
 const CHAT: Row[] = [
   ["gpt-6.3-astra", "frontier", "Text Arena: rank 1 at max effort"],
   ["gemini-4-carbon", "frontier", "Text Arena: rank 2 at high effort"],
   ["gemini-4-neon", "frontier", "Text Arena: rank 4 at xhigh effort"],
   ["claude-fable-5-2", "frontier", "Text Arena: rank 6 at max effort"],
-  ["gemini-helium", "strong", "Text Arena: rank 14 at xhigh effort", "Ranked only at xhigh effort, and its medium-effort Intelligence Index (39.9) is below the frontier group, so it is capped at strong."],
-  ["claude-opus-5-6", "frontier", "Text Arena: rank 19 at medium effort"],
   ["claude-sonnet-5-6", "frontier", "Text Arena: rank 20 at medium effort"],
-  ["together/glm-5.3-flash", "strong", "Text Arena: rank 45, effort not stated"],
-  ["gpt-6.1-terra", "strong", "Text Arena: rank 48 at max effort"],
+  ["gemini-helium", "strong", "Text Arena: rank 14 at xhigh effort", lowered("frontier")],
+  ["claude-opus-5-6", "frontier", "Text Arena: rank 19 at medium effort"],
+  ["together/glm-5.3-flash", "strong", "Text Arena: rank 45, effort not stated", "Arena does not name the effort, so the rank is taken as it stands. If it was run at max effort this would be basic."],
+  ["gpt-6.1-terra", "basic", "Text Arena: rank 48 at max effort", lowered("strong")],
   ["gpt-6.2-sol", "strong", "Text Arena: rank 66 at max effort", "Frontier on every other task here, but chat voters prefer other models."],
-  ["deepseek-v4-pro", "strong", "Text Arena: rank 68 at high effort"],
+  ["deepseek-v4-pro", "basic", "Text Arena: rank 68 at high effort", lowered("strong")],
   ["gemini-3.5-flash-lite", "strong", "Text Arena: rank 84, effort not stated"],
   ["mistral-5-flash", "basic", "Text Arena: rank 103 at max effort"],
   ["gpt-6-luna", "basic", "Text Arena: rank 111 at max effort"],
@@ -73,9 +77,9 @@ const CODE: Row[] = [
   ["gemini-4-carbon", "frontier", "FrontierCode-AA 2.0: 39.5% at medium effort"],
   ["gemini-4-neon", "frontier", "FrontierCode-AA 2.0: 36.9% at medium effort"],
   ["gpt-6.1-terra", "strong", "FrontierCode-AA 2.0: 34.5% at medium effort", "Just under the frontier line; its Terminal-Bench score is well below the frontier group, which settles it."],
-  ["mistral-5-nano", "strong", "FrontierCode-AA 2.0: 28.2% at max effort", CAPPED],
-  ["deepseek-flash", "strong", "FrontierCode-AA 2.0: 26.9% at high effort", CAPPED],
-  ["mistral-5-flash", "strong", "FrontierCode-AA 2.0: 24.9% at max effort", CAPPED],
+  ["mistral-5-nano", "basic", "FrontierCode-AA 2.0: 28.2% at max effort", lowered("strong")],
+  ["deepseek-flash", "basic", "FrontierCode-AA 2.0: 26.9% at high effort", lowered("strong")],
+  ["mistral-5-flash", "basic", "FrontierCode-AA 2.0: 24.9% at max effort", lowered("strong")],
   ["gemini-helium", "strong", "FrontierCode-AA 2.0: 23.8% at medium effort"],
   ["together/glm-5.3-flash", "basic", "FrontierCode-AA 2.0: 17.2% at max effort"],
   ["deepseek-v4-pro", "basic", "FrontierCode-AA 2.0: 16.7% at high effort"],
@@ -92,8 +96,8 @@ const AGENTIC: Row[] = [
   ["gemini-4-neon", "frontier", "Terminal-Bench 4.1: 55.1% at medium effort"],
   ["gpt-6.2-sol", "frontier", "Terminal-Bench 4.1: 53.5% at medium effort"],
   ["claude-sonnet-5-6", "frontier", "Terminal-Bench 4.1: 52.0% at medium effort"],
-  ["deepseek-flash", "strong", "Terminal-Bench 4.1: 54.5% at high effort", CAPPED],
-  ["mistral-5-flash", "strong", "Terminal-Bench 4.1: 44.4% at max effort", CAPPED],
+  ["deepseek-flash", "strong", "Terminal-Bench 4.1: 54.5% at high effort", lowered("frontier")],
+  ["mistral-5-flash", "basic", "Terminal-Bench 4.1: 44.4% at max effort", lowered("strong")],
   ["gemini-helium", "strong", "Terminal-Bench 4.1: 39.4% at medium effort"],
   ["mistral-5-nano", "basic", "Terminal-Bench 4.1: 33.8% at max effort"],
   ["together/glm-5.3-flash", "basic", "Terminal-Bench 4.1: 32.8% at max effort"],
@@ -114,9 +118,9 @@ const RAG: Row[] = [
   ["claude-sonnet-5-6", "frontier", "GDP.pdf v1.1: 40.2%, AA-Omniscience: 56.8, both at medium effort"],
   ["gemini-4-carbon", "frontier", "GDP.pdf v1.1: 38.0%, AA-Omniscience: 46.8, both at medium effort"],
   ["gpt-6.1-terra", "strong", "GDP.pdf v1.1: 41.8%, AA-Omniscience: 26.6, both at medium effort", "Its document score is frontier level, but its factual reliability score is below every model in the frontier group."],
-  ["mistral-5-flash", "strong", "GDP.pdf v1.1: 47.8% at max effort", CAPPED],
-  ["mistral-5-nano", "strong", "GDP.pdf v1.1: 45.6% at max effort", CAPPED],
-  ["deepseek-flash", "strong", "GDP.pdf v1.1: 35.0% at high effort", CAPPED],
+  ["mistral-5-flash", "basic", "GDP.pdf v1.1: 47.8%, AA-Omniscience: 8.2, both at max effort", lowered("strong")],
+  ["mistral-5-nano", "basic", "GDP.pdf v1.1: 45.6%, AA-Omniscience: 5.5, both at max effort", lowered("strong")],
+  ["deepseek-flash", "basic", "GDP.pdf v1.1: 35.0% at high effort", lowered("strong")],
   ["together/glm-5.3-flash", "basic", "GDP.pdf v1.1: 30.8% at max effort"],
   ["together/muse-spark-open", "basic", "GDP.pdf v1.1: 29.2% at xhigh effort"],
   ["gpt-6-luna", "basic", "GDP.pdf v1.1: 26.6% at medium effort"],
@@ -136,10 +140,10 @@ const SUMMARISATION: Row[] = [
   ["claude-fable-5-2", "frontier", "GDP.pdf v1.1: 40.4% at medium effort"],
   ["claude-sonnet-5-6", "frontier", "GDP.pdf v1.1: 40.2% at medium effort"],
   ["gemini-4-carbon", "frontier", "GDP.pdf v1.1: 38.0% at medium effort"],
-  ["mistral-5-flash", "strong", "GDP.pdf v1.1: 47.8% at max effort", CAPPED],
-  ["mistral-5-nano", "strong", "GDP.pdf v1.1: 45.6% at max effort", CAPPED],
-  ["deepseek-flash", "strong", "GDP.pdf v1.1: 35.0% at high effort", CAPPED],
-  ["together/glm-5.3-flash", "strong", "Vectara hallucination rate: 8.5%", "Lifted from basic (GDP.pdf 30.8%) because it invents less in summaries than many larger models on the same board.", VECTARA],
+  ["mistral-5-flash", "strong", "GDP.pdf v1.1: 47.8% at max effort", lowered("frontier")],
+  ["mistral-5-nano", "strong", "GDP.pdf v1.1: 45.6% at max effort", lowered("frontier")],
+  ["deepseek-flash", "basic", "GDP.pdf v1.1: 35.0% at high effort", lowered("strong")],
+  ["together/glm-5.3-flash", "basic", "GDP.pdf v1.1: 30.8% at max effort", "Vectara measured a low 8.5% hallucination rate, but this is not lifted: the document score is basic even at max effort."],
   ["deepseek-v4-pro", "basic", "Vectara hallucination rate: 8.6%", "The board does not say which V4 Pro build it tested, so this stays at basic.", VECTARA],
   ["together/muse-spark-open", "basic", "GDP.pdf v1.1: 29.2% at xhigh effort"],
   ["gpt-6-luna", "basic", "GDP.pdf v1.1: 26.6% at medium effort"],
@@ -157,10 +161,10 @@ const CLASSIFICATION: Row[] = [
   ["claude-sonnet-5-6", "frontier", "Intelligence Index v5.1: 49.1 at medium effort"],
   ["gpt-6.2-sol", "frontier", "Intelligence Index v5.1: 47.9 at medium effort"],
   ["gemini-helium", "strong", "Intelligence Index v5.1: 39.9 at medium effort"],
-  ["deepseek-flash", "strong", "Intelligence Index v5.1: 37.4 at high effort", CAPPED],
-  ["mistral-5-flash", "strong", "Intelligence Index v5.1: 36.7 at max effort", CAPPED],
+  ["deepseek-flash", "basic", "Intelligence Index v5.1: 37.4 at high effort", lowered("strong")],
+  ["mistral-5-flash", "basic", "Intelligence Index v5.1: 36.7 at max effort", lowered("strong")],
   ["gpt-6.1-terra", "strong", "Intelligence Index v5.1: 33.7 at medium effort"],
-  ["mistral-5-nano", "strong", "Intelligence Index v5.1: 33.5 at max effort", CAPPED],
+  ["mistral-5-nano", "basic", "Intelligence Index v5.1: 33.5 at max effort", lowered("strong")],
   [
     "claude-haiku-5-5",
     "strong",
