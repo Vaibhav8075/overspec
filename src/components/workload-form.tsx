@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { flushSync } from "react-dom";
 import { priceWorkload } from "@/app/actions";
-import type { Bill } from "@/lib/form/bill";
+import type { ReportView } from "@/lib/report/view";
 import {
   addLine,
   duplicateLine,
@@ -20,7 +20,7 @@ import {
 import { useDraft } from "@/lib/form/draft-store";
 import type { ModelGroup } from "@/lib/form/model-groups";
 import { draftToWorkload, type FieldError } from "@/lib/form/validate";
-import { BillSummary } from "./bill-summary";
+import { YourReport } from "./your-report";
 import { fieldId, WorkloadLineFields } from "./workload-line";
 
 interface WorkloadFormProps {
@@ -43,7 +43,7 @@ export function WorkloadForm({ modelGroups, example }: WorkloadFormProps) {
   const [errors, setErrors] = useState<FieldError[]>([]);
   const [undo, setUndo] = useState<Undo | null>(null);
   const [failure, setFailure] = useState("");
-  const [result, setResult] = useState<{ bill: Bill; draft: Draft } | null>(null);
+  const [result, setResult] = useState<{ report: ReportView; draft: Draft } | null>(null);
   const [isPending, startTransition] = useTransition();
   const resultHeading = useRef<HTMLHeadingElement>(null);
   const knownModelIds = useMemo(
@@ -114,7 +114,7 @@ export function WorkloadForm({ modelGroups, example }: WorkloadFormProps) {
     startTransition(async () => {
       try {
         const priced = await priceWorkload(outcome.workload);
-        if (priced.ok) setResult({ bill: priced.bill, draft: tidied });
+        if (priced.ok) setResult({ report: priced.report, draft: tidied });
         else setFailure(priced.message);
       } catch {
         setFailure(UNREACHABLE);
@@ -220,7 +220,7 @@ export function WorkloadForm({ modelGroups, example }: WorkloadFormProps) {
       </form>
 
       {result && (
-        <BillSummary bill={result.bill} outOfDate={result.draft !== draft} headingRef={resultHeading} />
+        <YourReport report={result.report} outOfDate={result.draft !== draft} headingRef={resultHeading} />
       )}
     </>
   );

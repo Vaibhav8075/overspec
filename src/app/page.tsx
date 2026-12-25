@@ -1,7 +1,7 @@
 import { PriceSpread } from "@/components/price-spread";
 import { WorkloadForm } from "@/components/workload-form";
 import { MODELS } from "@/lib/catalogue/models";
-import { priceSources } from "@/lib/form/bill";
+import { priceSources } from "@/lib/report/view";
 import { lineToDraft } from "@/lib/form/draft";
 import { EXAMPLE_WORKLOAD } from "@/lib/form/example";
 import { groupModels } from "@/lib/form/model-groups";
