@@ -31,4 +31,24 @@ Prices in the engine tests are made up and round, so the expected totals can be 
 | `src/lib/form/draft.test.ts` | Turning what was typed into a workload and back |
 | `src/lib/form/validate.test.ts` | Each field gets its own error message, and a model that left the catalogue is refused |
 | `src/lib/form/storage.test.ts` | Saved entries come back after a reload, and corrupt or old data is ignored |
-| `src/lib/form/bill.test.ts` | The figures, names and price sources the result shows, and that no benchmark evidence is sent to the browser |
+| `src/lib/form/model-groups.test.ts` | Every model appears once under its provider, with older ones marked and listed last |
+
+## Validating what the LLM returns
+
+| File | What it covers |
+|---|---|
+| `src/lib/intake/read.test.ts` | Replies that are empty, cut off, not JSON, missing a field, or name an unknown model are refused. "Stated" is not believed unless the text supports it. A repeated share with no supporting words becomes 0. Impossible numbers are left blank. "A nightly job that tags 200k tickets" is not multiplied by 30 |
+| `src/lib/intake/prompt.test.ts` | `PROMPTS.md` holds the exact prompt and schema in use, the prompt contains no prices, and a description cannot close its own tag |
+| `src/lib/server/intake.test.ts` | A failed call or a bad reply falls back to the form, the feature is off without a key or a database, and **the daily cap holds when 25 requests arrive at once** |
+
+These tests use saved or made-up replies and never call the API, so they need no key and cost nothing.
+
+## Report, sharing and abuse protection
+
+| File | What it covers |
+|---|---|
+| `src/lib/report/view.test.ts` | A result adds up to its jobs and its levers, names a source for every model it shows, compares up to three models a job, and survives being stored |
+| `src/lib/server/reports.test.ts` | A saved report opens again unchanged, job names are removed from it, and leads are stored apart and can be deleted |
+| `src/lib/server/rate-limit.test.ts` | Limits per network, no way past them with simultaneous requests, old rows cleared out, and addresses never stored |
+
+The server tests run on real Postgres (PGlite) in memory, so nothing has to be installed.
