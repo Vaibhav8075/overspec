@@ -13,17 +13,16 @@ export interface BillSummaryProps {
   headingRef: Ref<HTMLHeadingElement>;
 }
 
-/** The first result: what the workload costs today, in total and per job. */
+/** What the workload costs today, what it could cost, and what to change for each job. */
 export function BillSummary({ bill, outOfDate, headingRef }: BillSummaryProps) {
-  const longest = Math.max(...bill.lines.map((line) => line.total));
-  const notes = [...new Map(bill.lines.filter((line) => line.note).map((line) => [line.modelName, line.note]))];
-
+  const longest = Math.max(...bill.lines.map((line) => line.currentCost));
+  const efficient = bill.verdict === "efficient";
   const datesChecked = [...new Set(bill.sources.map((source) => source.checkedOn))].sort();
 
   return (
     <section aria-labelledby="bill-heading" className="mt-16">
       <h2 id="bill-heading" ref={headingRef} tabIndex={-1} className="text-3xl font-bold tracking-tight">
-        Your bill today
+        {efficient ? "Your setup is already lean" : "You could pay less"}
       </h2>
       {outOfDate && (
         <p className="mt-3 border-l-4 border-excess pl-3 font-semibold">
@@ -33,34 +32,65 @@ export function BillSummary({ bill, outOfDate, headingRef }: BillSummaryProps) {
 
       <div className="mt-6 grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div>
-          <p className="text-[clamp(3rem,2rem+5vw,5.5rem)] leading-none font-bold tracking-tight wrap-anywhere proportional-nums">
-            {formatUsd(bill.monthlyTotal)}
-          </p>
-          <p className="mt-3 text-xl">
-            a month, or {formatUsd(bill.monthlyTotal * 12)} a year at this volume.
-          </p>
+          <dl className="space-y-5">
+            <Figure label="Today, a month" amount={bill.currentMonthly} />
+            {!efficient && (
+              <>
+                <Figure label="After the changes, a month" amount={bill.optimisedMonthly} large />
+                <Figure label="Saved in a year" amount={bill.annualSavings} />
+              </>
+            )}
+          </dl>
+          {efficient && (
+            <p className="mt-5 max-w-prose text-xl text-pretty">
+              We found less than $50 a month to save, so there is nothing here worth your time to
+              change.
+            </p>
+          )}
           <p className="mt-5 max-w-prose text-pretty text-soft">
-            This is the list price of standard requests, before any caching, batch or negotiated
-            discount. If your invoice is lower, you probably have some of those already.
+            Today&rsquo;s figure is the list price, before any discount. If you already use caching or
+            batch pricing, or have a negotiated rate, you pay less now and would save less too.
           </p>
+          {!efficient && (
+            <p className="mt-3 max-w-prose text-pretty text-soft">
+              Quality tiers come from public benchmarks, not from your data. Try a new model on your
+              own examples before you switch.
+            </p>
+          )}
         </div>
 
-        <ul className="space-y-7">
-          {bill.lines.map((line) => (
-            <li key={line.lineId}>
-              <h3 className="text-xl font-semibold wrap-anywhere">{line.label}</h3>
-              <p className="mb-2 text-soft">
-                {line.modelName}, {formatCount(line.requestsPerMonth)} requests a month
-              </p>
-              <MeasuredBar length={longest > 0 ? line.total / longest : 0} figure={formatUsd(line.total)}>
-                <div className="flex-1 bg-ink" />
-              </MeasuredBar>
-              <p className="mt-1">
-                Input {formatUsd(line.inputCost)}, output {formatUsd(line.outputCost)}
-              </p>
-            </li>
-          ))}
-        </ul>
+        <div>
+          <ul className="space-y-8">
+            {bill.lines.map((line) => (
+              <li key={line.lineId}>
+                <h3 className="text-xl font-semibold wrap-anywhere">{line.label}</h3>
+                <p className="mb-2 text-soft">
+                  {line.modelName}, {formatCount(line.requestsPerMonth)} requests a month
+                </p>
+                <MeasuredBar
+                  length={longest > 0 ? line.currentCost / longest : 0}
+                  figure={formatUsd(line.currentCost)}
+                >
+                  <div
+                    className="bg-ink"
+                    style={{ width: `${line.currentCost > 0 ? (line.optimisedCost / line.currentCost) * 100 : 100}%` }}
+                  />
+                  {line.optimisedCost < line.currentCost && <div className="hatched flex-1" />}
+                </MeasuredBar>
+                {line.optimisedCost < line.currentCost && (
+                  <p className="mt-1 text-lg font-semibold">Could be {formatUsd(line.optimisedCost)}</p>
+                )}
+                <p className="mt-1 max-w-prose text-pretty">{line.reason}</p>
+              </li>
+            ))}
+          </ul>
+          {!efficient && (
+            <p className="mt-6 flex gap-2.5 text-pretty text-soft">
+              <span aria-hidden="true" className="hatched mt-1 h-4 w-7 shrink-0" />
+              <span>Hatched: what you could stop paying.</span>
+            </p>
+          )}
+        </div>
       </div>
 
       <div className="mt-10 border-t border-rule pt-4 text-soft">
@@ -76,12 +106,27 @@ export function BillSummary({ bill, outOfDate, headingRef }: BillSummaryProps) {
           ))}
           , checked {datesChecked.map((date) => longDate.format(new Date(date))).join(" and ")}.
         </p>
-        {notes.map(([modelName, note]) => (
+        {bill.notes.map(({ modelName, note }) => (
           <p key={modelName} className="mt-1">
             {modelName}: {note}
           </p>
         ))}
       </div>
     </section>
+  );
+}
+
+function Figure({ label, amount, large = false }: { label: string; amount: number; large?: boolean }) {
+  return (
+    <div>
+      <dt className={large ? "text-xl font-semibold" : "text-soft"}>{label}</dt>
+      <dd
+        className={`leading-none font-bold tracking-tight wrap-anywhere proportional-nums ${
+          large ? "text-[clamp(3rem,2rem+5vw,5.5rem)]" : "mt-1 text-4xl"
+        }`}
+      >
+        {formatUsd(amount)}
+      </dd>
+    </div>
   );
 }

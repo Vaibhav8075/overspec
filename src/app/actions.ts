@@ -1,6 +1,7 @@
 "use server";
 
 import { MODELS } from "@/lib/catalogue/models";
+import { MODEL_TIERS } from "@/lib/catalogue/tiers";
 import { workloadSchema } from "@/lib/domain/workload";
 import { UnknownModelError } from "@/lib/engine/baseline";
 import { buildBill, type Bill } from "@/lib/form/bill";
@@ -17,7 +18,7 @@ export async function priceWorkload(input: unknown): Promise<PriceResult> {
     return { ok: false, message: "Some of these numbers could not be read. Check the form and try again." };
   }
   try {
-    return { ok: true, bill: buildBill(parsed.data, MODELS) };
+    return { ok: true, bill: buildBill(parsed.data, MODELS, MODEL_TIERS) };
   } catch (error) {
     if (error instanceof UnknownModelError) {
       return { ok: false, message: "One of these models left our price list. Reload the page and choose another." };

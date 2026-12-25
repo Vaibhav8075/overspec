@@ -1,18 +1,18 @@
 import type { Model } from "../domain/model";
+import type { WorkloadReport } from "../domain/report";
+import type { TierTable } from "../domain/tier";
 import type { Workload } from "../domain/workload";
-import { baselineCost, UnknownModelError } from "../engine/baseline";
+import { analyseWorkload } from "../engine/analyse";
 
 export interface BillLine {
   lineId: string;
   label: string;
   modelName: string;
-  provider: string;
   requestsPerMonth: number;
-  inputCost: number;
-  outputCost: number;
-  total: number;
-  /** A pricing condition worth knowing, such as a surcharge for long prompts. */
-  note?: string;
+  currentCost: number;
+  optimisedCost: number;
+  /** What to change and why, in a sentence. */
+  reason: string;
 }
 
 export interface PriceSource {
@@ -21,10 +21,15 @@ export interface PriceSource {
   checkedOn: string;
 }
 
-/** Everything the first result shows. Built on the server, plain data only. */
+/** Everything the result shows. Built on the server, plain data only. */
 export interface Bill {
   lines: BillLine[];
-  monthlyTotal: number;
+  currentMonthly: number;
+  optimisedMonthly: number;
+  annualSavings: number;
+  verdict: WorkloadReport["verdict"];
+  /** Pricing conditions of the models involved, one entry per model. */
+  notes: { modelName: string; note: string }[];
   sources: PriceSource[];
 }
 
@@ -37,26 +42,31 @@ export function priceSources(models: readonly Model[]): PriceSource[] {
   return [...byProvider.values()];
 }
 
-/** Today's cost with the names and sources a person needs to check it. */
-export function buildBill(workload: Workload, catalogue: readonly Model[]): Bill {
-  const { lines, monthlyTotal } = baselineCost(workload, catalogue);
-  const byId = new Map(catalogue.map((model) => [model.id, model]));
-  const models = workload.map((line) => {
-    const model = byId.get(line.modelId);
-    if (!model) throw new UnknownModelError(line.modelId);
-    return model;
-  });
-
+/** The savings report cut down to what the page shows, so no benchmark evidence is sent along. */
+export function buildBill(workload: Workload, catalogue: readonly Model[], tiers: TierTable): Bill {
+  const report = analyseWorkload(workload, catalogue, tiers);
+  const models = new Set(
+    report.lines.flatMap((line) => [
+      line.currentModel,
+      line.recommendedModel,
+      ...(line.routing ? [line.routing.model] : []),
+    ]),
+  );
   return {
-    lines: workload.map((line, index) => ({
-      ...lines[index],
+    lines: report.lines.map((line, index) => ({
+      lineId: line.lineId,
       label: line.label,
-      modelName: models[index].name,
-      provider: models[index].provider,
-      requestsPerMonth: line.requestsPerMonth,
-      ...(models[index].note && { note: models[index].note }),
+      modelName: line.currentModel.name,
+      requestsPerMonth: workload[index].requestsPerMonth,
+      currentCost: line.currentCost,
+      optimisedCost: line.optimisedCost,
+      reason: line.reason,
     })),
-    monthlyTotal,
-    sources: priceSources(models),
+    currentMonthly: report.currentMonthly,
+    optimisedMonthly: report.optimisedMonthly,
+    annualSavings: report.annualSavings,
+    verdict: report.verdict,
+    notes: [...models].flatMap(({ name, note }) => (note ? [{ modelName: name, note }] : [])),
+    sources: priceSources([...models]),
   };
 }
