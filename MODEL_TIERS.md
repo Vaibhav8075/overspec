@@ -15,7 +15,7 @@ A model with no placement for a task is never recommended for it. That means eit
 ## Rules used everywhere
 
 1. **Scores are taken at medium effort where one is published.** Most of these models can think for longer to score higher, but the thinking is billed as output tokens. Someone who tells us "500 output tokens" is not describing a model running at max effort, so a max-effort score would promise quality they are not paying for. The effort is always named in the evidence.
-2. **A score published only at high, xhigh or max effort counts one tier lower than its band.** Frontier becomes strong, strong becomes basic, and basic stays basic. The reason is money: cheap tokens do not make a cheap task when the model has to think for a long time. Artificial Analysis publishes what one task of its Intelligence Index costs to run:
+2. **A score published only at high, xhigh or max effort counts one tier lower than its band, and so does a score whose effort is not stated.** Frontier becomes strong, strong becomes basic, and basic stays basic. The reason is money: cheap tokens do not make a cheap task when the model has to think for a long time. Artificial Analysis publishes what one task of its Intelligence Index costs to run:
 
    | Model | Effort | Cost per task |
    |---|---|---|
@@ -44,11 +44,11 @@ A model with no placement for a task is never recommended for it. That means eit
 | frontier | Claude Sonnet 5.6 | Text Arena: rank 20 at medium effort | https://arena.ai/leaderboard/chat/text |  |
 | frontier | Claude Opus 5.6 | Text Arena: rank 19 at medium effort | https://arena.ai/leaderboard/chat/text |  |
 | strong | Gemini Helium | Text Arena: rank 14 at xhigh effort | https://arena.ai/leaderboard/chat/text | The score falls in the frontier band but is published only above medium effort, so it counts one tier lower. |
-| strong | GLM-5.3 Flash | Text Arena: rank 45, effort not stated | https://arena.ai/leaderboard/chat/text | Arena does not name the effort, so the rank is taken as it stands. If it was run at max effort this would be basic. |
 | strong | GPT-6.2 Sol | Text Arena: rank 66 at max effort | https://arena.ai/leaderboard/chat/text | Frontier on every other task here, but chat voters prefer other models. |
-| strong | Gemini 3.5 Flash-Lite | Text Arena: rank 84, effort not stated | https://arena.ai/leaderboard/chat/text |  |
+| basic | GLM-5.3 Flash | Text Arena: rank 45, effort not stated | https://arena.ai/leaderboard/chat/text | The score falls in the strong band but its effort is not stated, so it counts one tier lower. |
 | basic | GPT-6.1 Terra | Text Arena: rank 48 at max effort | https://arena.ai/leaderboard/chat/text | The score falls in the strong band but is published only above medium effort, so it counts one tier lower. |
 | basic | DeepSeek V4 Pro | Text Arena: rank 68 at high effort | https://arena.ai/leaderboard/chat/text | The score falls in the strong band but is published only above medium effort, so it counts one tier lower. |
+| basic | Gemini 3.5 Flash-Lite | Text Arena: rank 84, effort not stated | https://arena.ai/leaderboard/chat/text | The score falls in the strong band but its effort is not stated, so it counts one tier lower. |
 | basic | Mistral 5 Flash | Text Arena: rank 103 at max effort | https://arena.ai/leaderboard/chat/text |  |
 | basic | GPT-6 Luna | Text Arena: rank 111 at max effort | https://arena.ai/leaderboard/chat/text |  |
 | basic | DeepSeek V4.1 Flash | Text Arena: rank 118 for its predecessor, V4 Flash | https://arena.ai/leaderboard/chat/text | V4.1 Flash has no Arena rank yet, so the older version stands in for it. |
@@ -56,7 +56,7 @@ A model with no placement for a task is never recommended for it. That means eit
 | basic | Mistral Large 4 | Text Arena: rank 143, effort not stated | https://arena.ai/leaderboard/chat/text |  |
 | basic | Mistral 5 Nano | Text Arena: rank 148 at max effort | https://arena.ai/leaderboard/chat/text |  |
 
-**Judgement:** Arena lists most top models only at high effort, so rule 2 would push almost all of them down. For chat it is therefore waived when a model's medium-effort Intelligence Index is in the frontier band (45 or more, see the next table). Gemini Helium, GPT-6.1 Terra and DeepSeek V4 Pro miss that and drop a tier. GLM-5.3 Flash is the weakest placement here, because Arena does not say what effort it used. Ranks are used rather than ratings because ratings were not readable for every model.
+**Judgement:** Arena lists most top models only at high effort, so rule 2 would push almost all of them down. For chat it is therefore waived when a model's medium-effort Intelligence Index is in the frontier band (45 or more, see the next table). Gemini Helium, GPT-6.1 Terra and DeepSeek V4 Pro miss that and drop a tier. Arena does not say what effort it used for GLM-5.3 Flash and Gemini 3.5 Flash-Lite, so they drop too: we cannot promise a quality that may need max effort. They could deserve better, and a rank at a known effort would settle it. Ranks are used rather than ratings because ratings were not readable for every model.
 **Not placed:** Muse Spark Open 816B, Qwen3.5 9B (not ranked under these names).
 
 ## Classification and extraction
