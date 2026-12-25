@@ -1,7 +1,7 @@
 import type { Model } from "../domain/model";
 import type { WorkloadLine } from "../domain/workload";
 
-const TOKENS_PER_PRICE_UNIT = 1_000_000;
+export const TOKENS_PER_PRICE_UNIT = 1_000_000;
 
 export interface LineCost {
   lineId: string;
