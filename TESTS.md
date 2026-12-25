@@ -31,4 +31,4 @@ Prices in the engine tests are made up and round, so the expected totals can be 
 | `src/lib/form/draft.test.ts` | Turning what was typed into a workload and back |
 | `src/lib/form/validate.test.ts` | Each field gets its own error message, and a model that left the catalogue is refused |
 | `src/lib/form/storage.test.ts` | Saved entries come back after a reload, and corrupt or old data is ignored |
-| `src/lib/form/bill.test.ts` | The figures, names and price sources the result shows |
+| `src/lib/form/bill.test.ts` | The figures, names and price sources the result shows, and that no benchmark evidence is sent to the browser |
