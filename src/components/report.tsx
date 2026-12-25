@@ -26,9 +26,7 @@ export function ReportFigures({ report }: { report: ReportView }) {
   }
   return (
     <dl className="flex flex-wrap items-end gap-x-14 gap-y-6">
-      <div className="w-full lg:w-auto">
-        <Figure label="You could save, a year" amount={report.annualSavings} large />
-      </div>
+      <Figure label="You could save, a year" amount={report.annualSavings} large />
       <Figure label="Today, a month" amount={report.currentMonthly} />
       <Figure label="After the changes, a month" amount={report.optimisedMonthly} />
     </dl>
@@ -37,7 +35,7 @@ export function ReportFigures({ report }: { report: ReportView }) {
 
 function Figure({ label, amount, large = false }: { label: string; amount: number; large?: boolean }) {
   return (
-    <div>
+    <div className={large ? "w-full lg:w-auto" : undefined}>
       <dt className={large ? "text-xl font-semibold" : "text-soft"}>{label}</dt>
       <dd
         className={`leading-none font-bold tracking-tight wrap-anywhere proportional-nums ${
@@ -61,7 +59,7 @@ export function ReportDetails({ report }: { report: ReportView }) {
 
       <section aria-labelledby="jobs-heading">
         <h3 id="jobs-heading" className="text-2xl font-bold tracking-tight">
-          {report.lines.length === 1 ? "What to change" : "What to change, job by job"}
+          {report.verdict === "efficient" ? "What we checked" : "What to change, job by job"}
         </h3>
         <ul className="mt-5 space-y-12">
           {report.lines.map((line, index) => (

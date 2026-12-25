@@ -2,7 +2,7 @@ import { QUALITY_LABELS, TASK_LABELS } from "@/lib/domain/names";
 import type { DraftField, DraftLine } from "@/lib/form/draft";
 import type { ModelGroup } from "@/lib/form/model-groups";
 import { MODEL_GONE } from "@/lib/form/validate";
-import { FieldError, SelectField, TextField } from "./form-fields";
+import { FieldError, Guessed, SelectField, TextField } from "./form-fields";
 
 /** Field ids are predictable so the form can move focus to the first error. */
 export function fieldId(lineId: string, field: DraftField): string {
@@ -39,10 +39,13 @@ export function WorkloadLineFields({
   // A saved draft can name a model that has since been taken off the list.
   const modelIsGone = line.modelId !== "" && !knownModelIds.has(line.modelId);
 
+  const guessed = (field: DraftField) => line.guessed?.includes(field) ?? false;
+
   const text = (field: DraftField) => ({
     id: fieldId(line.id, field),
     value: line[field],
     error: errors[field],
+    guessed: guessed(field),
     onText: (value: string) => onChange({ [field]: value }),
   });
   const count = (field: DraftField) => ({
@@ -90,6 +93,7 @@ export function WorkloadLineFields({
           label="Model"
           prompt="Choose a model"
           value={modelIsGone ? "" : line.modelId}
+          guessed={guessed("modelId")}
           error={errors.modelId ?? (modelIsGone ? MODEL_GONE : undefined)}
           onValue={(modelId) => onChange({ modelId })}
         >
@@ -108,6 +112,7 @@ export function WorkloadLineFields({
           label="Kind of work"
           prompt="Choose the closest"
           value={line.taskType}
+          guessed={guessed("taskType")}
           error={errors.taskType}
           onValue={(taskType) => onChange({ taskType })}
         >
@@ -159,6 +164,7 @@ export function WorkloadLineFields({
             </label>
           ))}
           <FieldError id={qualityId} error={errors.quality} />
+          {guessed("quality") && <Guessed id={qualityId} />}
         </fieldset>
         <TextField
           {...count("repeatedPrefixPercent")}

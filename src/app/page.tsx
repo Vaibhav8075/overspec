@@ -1,4 +1,5 @@
 import { PriceSpread } from "@/components/price-spread";
+import { SiteFrame } from "@/components/site-frame";
 import { WorkloadForm } from "@/components/workload-form";
 import { MODELS } from "@/lib/catalogue/models";
 import { priceSources } from "@/lib/report/view";
@@ -10,16 +11,13 @@ import { groupModels } from "@/lib/form/model-groups";
 const SPREAD_IDS = ["gpt-6.3-astra", "gpt-6.2-sol", "gpt-6-luna"];
 
 export default function Home() {
+  // Read when the page is built: the box needs a key to work and a database to limit spending.
+  const canDescribe = Boolean(process.env.ANTHROPIC_API_KEY && process.env.DATABASE_URL);
   const modelGroups = groupModels(MODELS);
   const spread = MODELS.filter((model) => SPREAD_IDS.includes(model.id));
 
   return (
-    <div className="mx-auto max-w-6xl px-4 sm:px-8">
-      <header className="flex items-baseline justify-between gap-4 py-5">
-        <p className="text-2xl font-bold tracking-tight">Overspec</p>
-        <p className="text-soft">Free, from Meterline</p>
-      </header>
-
+    <SiteFrame>
       <main>
         <div className="grid gap-x-14 gap-y-10 pt-8 pb-14 lg:grid-cols-2 lg:pt-12">
           <div>
@@ -41,7 +39,7 @@ export default function Home() {
           <PriceSpread models={spread} />
         </div>
 
-        <WorkloadForm modelGroups={modelGroups} example={EXAMPLE_WORKLOAD.map(lineToDraft)} />
+        <WorkloadForm modelGroups={modelGroups} example={EXAMPLE_WORKLOAD.map(lineToDraft)} canDescribe={canDescribe} />
 
         <div className="mt-20 grid gap-x-12 gap-y-10 border-t border-rule pt-10 md:grid-cols-2">
           <section>
@@ -62,19 +60,13 @@ export default function Home() {
           <section>
             <h2 className="text-2xl font-bold tracking-tight">What happens to what you type</h2>
             <p className="mt-2 max-w-prose text-pretty">
-              It stays in this browser, so it is still here after a reload. When you ask for the
-              bill, the numbers go to our server to be priced and are not stored there.
+              It stays in this browser, so it is still here after a reload. Our server prices the
+              numbers and forgets them. It keeps a copy only if you make a public link or leave your
+              email. A description you write goes to Anthropic&rsquo;s API to be read, and we do not store it.
             </p>
           </section>
         </div>
       </main>
-
-      <footer className="mt-14 border-t border-rule py-8 text-soft">
-        <p className="max-w-prose text-pretty">
-          Overspec is a free tool from Meterline, which sells discounted LLM capacity and routes
-          requests to cheaper models. Meterline is a fictional company, invented for this project.
-        </p>
-      </footer>
-    </div>
+    </SiteFrame>
   );
 }

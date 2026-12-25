@@ -17,15 +17,19 @@ import {
   type DraftField,
   type DraftLine,
 } from "@/lib/form/draft";
-import { useDraft } from "@/lib/form/draft-store";
+import type { Workload } from "@/lib/domain/workload";
+import { getArrival, useDraft } from "@/lib/form/draft-store";
 import type { ModelGroup } from "@/lib/form/model-groups";
 import { draftToWorkload, type FieldError } from "@/lib/form/validate";
+import { IntakeBox } from "./intake-box";
 import { YourReport } from "./your-report";
 import { fieldId, WorkloadLineFields } from "./workload-line";
 
 interface WorkloadFormProps {
   modelGroups: readonly ModelGroup[];
   example: Draft;
+  /** False when no AI key is set up, so the description box is left out. */
+  canDescribe: boolean;
 }
 
 /** A change big enough to regret. `at` is where in the list to offer the undo. */
@@ -36,14 +40,22 @@ interface Undo {
   at: number;
 }
 
+/** A new result starts fresh: its share link must not point at the previous one. */
+const reportKey = (workload: Workload) => JSON.stringify(workload);
+
 const UNREACHABLE = "The prices could not be loaded. Check your connection and try again. Your entries are safe.";
 
-export function WorkloadForm({ modelGroups, example }: WorkloadFormProps) {
+export function WorkloadForm({ modelGroups, example, canDescribe }: WorkloadFormProps) {
   const [draft, setDraft] = useDraft();
   const [errors, setErrors] = useState<FieldError[]>([]);
-  const [undo, setUndo] = useState<Undo | null>(null);
+  const [undo, setUndo] = useState<Undo | null>(() => {
+    const arrival = getArrival();
+    if (!arrival) return null;
+    const { previous } = arrival;
+    return { message: "Loaded the setup from the shared report.", at: 0, ...(!isUntouched(previous) && { previous }) };
+  });
   const [failure, setFailure] = useState("");
-  const [result, setResult] = useState<{ report: ReportView; draft: Draft } | null>(null);
+  const [result, setResult] = useState<{ report: ReportView; workload: Workload; draft: Draft } | null>(null);
   const [isPending, startTransition] = useTransition();
   const resultHeading = useRef<HTMLHeadingElement>(null);
   const knownModelIds = useMemo(
@@ -114,7 +126,7 @@ export function WorkloadForm({ modelGroups, example }: WorkloadFormProps) {
     startTransition(async () => {
       try {
         const priced = await priceWorkload(outcome.workload);
-        if (priced.ok) setResult({ report: priced.report, draft: tidied });
+        if (priced.ok) setResult({ report: priced.report, workload: outcome.workload, draft: tidied });
         else setFailure(priced.message);
       } catch {
         setFailure(UNREACHABLE);
@@ -135,14 +147,14 @@ export function WorkloadForm({ modelGroups, example }: WorkloadFormProps) {
 
   return (
     <>
-      <form id="workload" noValidate onSubmit={submit} aria-labelledby="workload-heading">
+      <div id="workload">
         <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
           <div>
             <h2 id="workload-heading" className="text-3xl font-bold tracking-tight">
               Your workload
             </h2>
             <p className="mt-1 text-pretty">
-              Add one job for each thing you use a model for. Rough numbers are fine.
+              One job for each thing you use a model for. Rough numbers are fine.
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
@@ -165,6 +177,12 @@ export function WorkloadForm({ modelGroups, example }: WorkloadFormProps) {
           </div>
         </div>
 
+        {canDescribe && (
+          <IntakeBox onLines={(lines) => replaceDraft(lines, "Filled in from your description. Fields marked as estimates are our guesses, so check them.", 0)} />
+        )}
+      </div>
+
+      <form noValidate onSubmit={submit} aria-labelledby="workload-heading">
         <div className="mt-6 space-y-5">
           {draft.map((line, index) => (
             <div key={line.id} className="space-y-5">
@@ -220,7 +238,13 @@ export function WorkloadForm({ modelGroups, example }: WorkloadFormProps) {
       </form>
 
       {result && (
-        <YourReport report={result.report} outOfDate={result.draft !== draft} headingRef={resultHeading} />
+        <YourReport
+          key={reportKey(result.workload)}
+          report={result.report}
+          workload={result.workload}
+          outOfDate={result.draft !== draft}
+          headingRef={resultHeading}
+        />
       )}
     </>
   );
