@@ -1,7 +1,7 @@
 import type { Model } from "../domain/model";
 import type { WorkloadLine } from "../domain/workload";
 import { ASSUMED_MIN_PREFIX_TOKENS, CACHE_HIT_RATE } from "./assumptions";
-import { lineCost, TOKENS_PER_PRICE_UNIT } from "./baseline";
+import { lineCost, pricedFor, TOKENS_PER_PRICE_UNIT } from "./baseline";
 
 /** Monthly USD for one line on one model, split so each discount can be credited. */
 export interface Bill {
@@ -15,7 +15,8 @@ export interface Bill {
 }
 
 /** What caching would save if every request used it. Zero when it does not apply or does not pay. */
-function fullCachingSaving(line: WorkloadLine, model: Model): number {
+function fullCachingSaving(line: WorkloadLine, listed: Model): number {
+  const model = pricedFor(listed, line.inputTokens);
   if (!model.caching) return 0;
   const { readPrice, writePrice, minPrefixTokens = ASSUMED_MIN_PREFIX_TOKENS } = model.caching;
 
