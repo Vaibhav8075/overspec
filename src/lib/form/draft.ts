@@ -16,9 +16,11 @@ export interface DraftLine {
   quality: QualityRequirement;
   repeatedPrefixPercent: string;
   batchablePercent: string;
+  /** Fields filled in by the plain-English intake that the person did not state. */
+  guessed?: readonly DraftField[];
 }
 
-export type DraftField = Exclude<keyof DraftLine, "id">;
+export type DraftField = Exclude<keyof DraftLine, "id" | "guessed">;
 export type Draft = readonly DraftLine[];
 
 export const MAX_LINES = 20;
@@ -74,8 +76,13 @@ export function removeLine(draft: Draft, id: string): Draft {
   return draft.length <= 1 ? draft : draft.filter((line) => line.id !== id);
 }
 
+/** Editing a field makes it the person's own answer, so it stops being a guess. */
 export function updateLine(draft: Draft, id: string, change: Partial<DraftLine>): Draft {
-  return draft.map((line) => (line.id === id ? { ...line, ...change } : line));
+  return draft.map((line) => {
+    if (line.id !== id) return line;
+    const next = { ...line, ...change };
+    return line.guessed ? { ...next, guessed: line.guessed.filter((field) => !(field in change)) } : next;
+  });
 }
 
 /** Fills the form from checked data, such as the example workload. */

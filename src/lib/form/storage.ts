@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { QUALITY_REQUIREMENTS, TASK_TYPES } from "../domain/workload";
-import { MAX_LINES, type Draft } from "./draft";
+import { MAX_LINES, type Draft, type DraftField } from "./draft";
 
 /** Change the version when the saved shape changes. Older saves are then ignored. */
 export const DRAFT_KEY = "overspec:workload-draft:v1";
@@ -20,6 +20,7 @@ const savedDraftSchema = z
       quality: z.enum(QUALITY_REQUIREMENTS),
       repeatedPrefixPercent: text,
       batchablePercent: text,
+      guessed: z.array(z.string() as z.ZodType<DraftField>).max(9).optional(),
     }),
   )
   .min(1)
