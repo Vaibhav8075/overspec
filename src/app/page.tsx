@@ -28,7 +28,7 @@ export default function Home() {
             </h1>
             <p className="mt-6 max-w-[34rem] text-xl leading-normal text-pretty">
               It is easy to pick a big model at launch and never look again. Tell Overspec what you
-              send it, and see what each job costs you a month at today&rsquo;s list prices.
+              send it, and see what it costs, what it could cost, and what to change.
             </p>
             <p className="mt-4 text-xl font-semibold text-pretty">
               No login. No email needed to see your result.

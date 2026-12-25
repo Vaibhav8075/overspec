@@ -11,7 +11,7 @@ const sofiaSans = Sofia_Sans({
 export const metadata: Metadata = {
   title: "Overspec: is your LLM overspecced for the job?",
   description:
-    "Describe your LLM workload and see what each job costs a month at today's list prices. Free, no login, no email needed.",
+    "Describe your LLM workload and see what it costs, which cheaper setup would do the same job, and how much you would save. Free, no login, no email needed.",
 };
 
 export const viewport: Viewport = {
