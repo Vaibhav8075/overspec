@@ -6,15 +6,20 @@ import { priceSources } from "@/lib/report/view";
 import { lineToDraft } from "@/lib/form/draft";
 import { EXAMPLE_WORKLOAD } from "@/lib/form/example";
 import { groupModels } from "@/lib/form/model-groups";
+import { readerFor } from "@/lib/server/ask-model";
 
 // One provider's current flagship, mid-size and small model, for the drawing.
 const SPREAD_IDS = ["gpt-6.3-astra", "gpt-6.2-sol", "gpt-6-luna"];
 
+const WHO_READS = {
+  Anthropic: "A description you write goes to Anthropic’s model to be read.",
+  Google: "A description you write goes to Google’s Gemini model to be read, and Google may use it to improve its products.",
+};
+
 export default function Home() {
-  // Read when the page is built: the box needs a way to call the model and a database to limit spending.
-  const canCallModel = Boolean(process.env.ANTHROPIC_API_KEY || process.env.VERCEL_OIDC_TOKEN);
-  const modelReader = process.env.ANTHROPIC_API_KEY ? "Anthropic’s model" : "a Mistral model, through Vercel,";
-  const canDescribe = canCallModel && Boolean(process.env.DATABASE_URL);
+  // Read when the page is built: the box needs a key for a model and a database to limit spending.
+  const { ANTHROPIC_API_KEY, GEMINI_API_KEY, DATABASE_URL } = process.env;
+  const reader = DATABASE_URL ? readerFor({ ANTHROPIC_API_KEY, GEMINI_API_KEY }) : undefined;
   const modelGroups = groupModels(MODELS);
   const spread = MODELS.filter((model) => SPREAD_IDS.includes(model.id));
 
@@ -41,7 +46,7 @@ export default function Home() {
           <PriceSpread models={spread} />
         </div>
 
-        <WorkloadForm modelGroups={modelGroups} example={EXAMPLE_WORKLOAD.map(lineToDraft)} canDescribe={canDescribe} />
+        <WorkloadForm modelGroups={modelGroups} example={EXAMPLE_WORKLOAD.map(lineToDraft)} canDescribe={Boolean(reader)} />
 
         <div className="mt-20 grid gap-x-12 gap-y-10 border-t border-rule pt-10 md:grid-cols-2">
           <section>
@@ -64,7 +69,8 @@ export default function Home() {
             <p className="mt-2 max-w-prose text-pretty">
               It stays in this browser, so it is still here after a reload. Our server prices the
               numbers and forgets them. It keeps a copy only if you make a public link or leave your
-              email. A description you write goes to {modelReader} to be read, and we do not store it.
+              email.
+              {reader && ` ${WHO_READS[reader]} We do not store it.`}
             </p>
           </section>
         </div>

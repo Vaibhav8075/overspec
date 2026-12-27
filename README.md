@@ -36,14 +36,14 @@ The calculator needs no accounts or settings. To turn on the rest, copy `.env.ex
 | Variable | Turns on |
 |---|---|
 | `DATABASE_URL` | Public links and sign-ups. A Postgres address, or `file:./.data` to run Postgres inside the app locally. Tables are created on first use |
-| `ANTHROPIC_API_KEY` | The description box. It also needs `DATABASE_URL`, which holds the spending cap. Not needed on Vercel, see below |
+| `ANTHROPIC_API_KEY` or `GEMINI_API_KEY` | The description box, read by Claude Haiku 5.5 or Gemini 3.5 Flash-Lite. It also needs `DATABASE_URL`, which holds the spending cap |
 | `RESEND_API_KEY`, `EMAIL_FROM` | The email with the report link |
 
 ### Deploy
 
 1. Import the repo in Vercel. It needs no build settings.
 2. Under Storage, create a Neon Postgres database and connect it to the project. Vercel adds `DATABASE_URL`.
-3. Redeploy. The description box now works through Vercel's AI Gateway: the app signs in with the token Vercel sends with each request, so there is no key to store. To call Anthropic directly instead, add `ANTHROPIC_API_KEY` with a low monthly limit.
+3. For the description box, add one of the two model keys and redeploy. A Gemini key is free and needs no card, but on that plan Google may use the text to improve its products, and the page says so. If both keys are set, Anthropic's is used.
 4. For emails, add the two Resend variables and redeploy.
 
 ## Decisions

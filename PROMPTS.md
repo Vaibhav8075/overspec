@@ -1,6 +1,6 @@
 # Prompts
 
-Overspec uses an LLM in one place: turning a description into form fields. It never sees a price and never works out a cost. The model is Claude Haiku 5.5 at low effort.
+Overspec uses an LLM in one place: turning a description into form fields. It never sees a price and never works out a cost. The prompt was written for Claude Haiku 5.5 at low effort. The live site sends the same prompt and schema to Gemini 3.5 Flash-Lite, because Google gives a key without a payment card.
 
 A test (`src/lib/intake/prompt.test.ts`) fails if the prompt or the schema below stops matching the code.
 
