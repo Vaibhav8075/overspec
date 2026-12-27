@@ -39,7 +39,7 @@ Prices in the engine tests are made up and round, so the expected totals can be 
 |---|---|
 | `src/lib/intake/read.test.ts` | Replies that are empty, cut off, not JSON, missing a field, or name an unknown model are refused. "Stated" is not believed unless the text supports it. A repeated share with no supporting words becomes 0. Impossible numbers are left blank. "A nightly job that tags 200k tickets" is not multiplied by 30 |
 | `src/lib/intake/prompt.test.ts` | `PROMPTS.md` holds the exact prompt and schema in use, the prompt contains no prices, and a description cannot close its own tag |
-| `src/lib/server/intake.test.ts` | A failed call or a bad reply falls back to the form, the feature is off without a key or a database, and **the daily cap holds when 25 requests arrive at once** |
+| `src/lib/server/intake.test.ts` | A failed call or a bad reply falls back to the form, the feature is off without a key or a database, the Vercel token is never sent to Anthropic, and **the daily cap holds when 25 requests arrive at once** |
 
 These tests use saved or made-up replies and never call the API, so they need no key and cost nothing.
 

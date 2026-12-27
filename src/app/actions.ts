@@ -83,7 +83,9 @@ export async function describeWorkload(
   const now = new Date();
   try {
     const database = await getDatabase();
-    const result = await fillFromDescription(text, await visitor(now), { database, ask: claudeFromEnvironment(), now });
+    // Vercel puts a fresh token on each request, so it is read here and never kept.
+    const ask = claudeFromEnvironment((await headers()).get("x-vercel-oidc-token"));
+    const result = await fillFromDescription(text, await visitor(now), { database, ask, now });
     return result.ok ? result : { ok: false, message: INTAKE_MESSAGES[result.reason] };
   } catch (error) {
     console.error("Intake failed:", error instanceof Error ? error.name : "unknown error");

@@ -12,6 +12,9 @@ import { reserveSpend, settleSpend } from "./spend";
 
 /** The smallest model that did the job in our tests. PROMPTS.md has the cases. */
 const MODEL_ID = "claude-haiku-5-5";
+/** The same model, by the name Vercel's AI Gateway gives it. */
+const GATEWAY_MODEL_ID = "anthropic/claude-haiku-5.5";
+const GATEWAY_URL = "https://ai-gateway.vercel.sh";
 const MAX_OUTPUT_TOKENS = 4_000;
 const TIMEOUT_MS = 20_000;
 
@@ -48,15 +51,34 @@ export function worstCaseCost(message: string): number {
   return Math.ceil(inputBytes * inputPrice + MAX_OUTPUT_TOKENS * outputPrice);
 }
 
-/** Undefined when no key is set, which switches the feature off. */
-export function claudeFromEnvironment(): AskModel | undefined {
-  const apiKey = process.env.ANTHROPIC_API_KEY;
-  if (!apiKey) return undefined;
+export interface Access {
+  apiKey: string;
+  /** Left out when calling Anthropic directly. */
+  baseURL?: string;
+  model: string;
+}
+
+/**
+ * An Anthropic key wins if there is one. Without it, a deployment on Vercel can use the
+ * short-lived token Vercel sends with each request to call the same model through its
+ * AI Gateway, so there is no key to store or leak.
+ */
+export function chooseAccess(anthropicKey: string | undefined, vercelToken: string | undefined): Access | undefined {
+  if (anthropicKey) return { apiKey: anthropicKey, model: MODEL_ID };
+  if (vercelToken) return { apiKey: vercelToken, baseURL: GATEWAY_URL, model: GATEWAY_MODEL_ID };
+  return undefined;
+}
+
+/** Undefined when there is no way to pay for a call, which switches the feature off. */
+export function claudeFromEnvironment(requestToken?: string | null): AskModel | undefined {
+  const access = chooseAccess(process.env.ANTHROPIC_API_KEY, requestToken || process.env.VERCEL_OIDC_TOKEN);
+  if (!access) return undefined;
+  const { model, ...connection } = access;
   // No retries: each one could be billed, and only one call was set aside.
-  const client = new Anthropic({ apiKey, maxRetries: 0, timeout: TIMEOUT_MS });
+  const client = new Anthropic({ ...connection, maxRetries: 0, timeout: TIMEOUT_MS });
   return async (message) => {
     const response = await client.messages.create({
-      model: MODEL_ID,
+      model,
       max_tokens: MAX_OUTPUT_TOKENS,
       system: SYSTEM_PROMPT,
       messages: [{ role: "user", content: message }],

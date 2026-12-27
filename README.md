@@ -36,14 +36,15 @@ The calculator needs no accounts or settings. To turn on the rest, copy `.env.ex
 | Variable | Turns on |
 |---|---|
 | `DATABASE_URL` | Public links and sign-ups. A Postgres address, or `file:./.data` to run Postgres inside the app locally. Tables are created on first use |
-| `ANTHROPIC_API_KEY` | The description box. It also needs `DATABASE_URL`, which holds the spending cap |
+| `ANTHROPIC_API_KEY` | The description box. It also needs `DATABASE_URL`, which holds the spending cap. Not needed on Vercel, see below |
 | `RESEND_API_KEY`, `EMAIL_FROM` | The email with the report link |
 
 ### Deploy
 
 1. Import the repo in Vercel. It needs no build settings.
-2. Create a Postgres database on [Neon](https://neon.tech) and a key at each provider you want. Give the Anthropic key a low monthly limit.
-3. Add the variables in Vercel, then redeploy. The description box appears only if its key was set when the site was built.
+2. Under Storage, create a Neon Postgres database and connect it to the project. Vercel adds `DATABASE_URL`.
+3. Redeploy. The description box now works through Vercel's AI Gateway: the app signs in with the token Vercel sends with each request, so there is no key to store. To call Anthropic directly instead, add `ANTHROPIC_API_KEY` with a low monthly limit.
+4. For emails, add the two Resend variables and redeploy.
 
 ## Decisions
 

@@ -69,6 +69,8 @@ The cap is held before the money is spent. One SQL statement adds the worst-case
 
 When the cap is reached, visitors are told the feature is done for the day and use the form. If the database is down or not set up, the intake switches off, because there would be nothing to hold the cap. The key should also have a monthly limit at the provider, in case this code is wrong.
 
+There are two ways to reach the model. With an Anthropic key the app calls Anthropic. Without one, on Vercel, it calls the same model through Vercel's AI Gateway and signs in with the short-lived token that comes with each request. The second is the default, because a key that does not exist cannot leak.
+
 Visitors are counted by a keyed hash of their network address that changes every day. The address itself is never stored.
 
 ## What I would change for 10,000 reports a day

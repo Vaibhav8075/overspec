@@ -1,6 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Database } from "./database";
-import { fillFromDescription, worstCaseCost, type AskModel } from "./intake";
+import { chooseAccess, fillFromDescription, worstCaseCost, type AskModel } from "./intake";
 import { LIMITS } from "./rate-limit";
 import { DAILY_CAP_MICRO_USD, reserveSpend, settleSpend } from "./spend";
 import { createTestDatabase } from "./test-database";
@@ -72,6 +72,27 @@ describe("fillFromDescription", () => {
     const ask = answers(REPLY);
     expect(await fillFromDescription(TEXT, "ann", { database, ask, now })).toEqual({ ok: false, reason: "cap-reached" });
     expect(ask).not.toHaveBeenCalled();
+  });
+});
+
+describe("chooseAccess", () => {
+  it("prefers an Anthropic key and calls Anthropic directly", () => {
+    const access = chooseAccess("key", "token");
+    expect(access).toMatchObject({ apiKey: "key" });
+    expect(access?.baseURL).toBeUndefined();
+  });
+
+  it("uses Vercel's token only with Vercel's address, never with Anthropic's", () => {
+    expect(chooseAccess(undefined, "token")).toEqual({
+      apiKey: "token",
+      baseURL: "https://ai-gateway.vercel.sh",
+      model: "anthropic/claude-haiku-5.5",
+    });
+  });
+
+  it("is off with neither", () => {
+    expect(chooseAccess(undefined, undefined)).toBeUndefined();
+    expect(chooseAccess("", "")).toBeUndefined();
   });
 });
 
