@@ -9,7 +9,7 @@ import { MAX_DESCRIPTION } from "@/lib/intake/schema";
 import { buildReportView, type ReportView } from "@/lib/report/view";
 import { getDatabase, type Database } from "@/lib/server/database";
 import { composeEmail, sendEmail, type SendResult } from "@/lib/server/email";
-import { claudeFromEnvironment, fillFromDescription, type IntakeFailure, type IntakeResult } from "@/lib/server/intake";
+import { modelFromEnvironment, fillFromDescription, type IntakeFailure, type IntakeResult } from "@/lib/server/intake";
 import { deleteLead, leadSchema, saveLead } from "@/lib/server/leads";
 import { LIMITS, takeSlot, visitorKey, visitorNetwork } from "@/lib/server/rate-limit";
 import { findReport, saveReport } from "@/lib/server/reports";
@@ -84,7 +84,7 @@ export async function describeWorkload(
   try {
     const database = await getDatabase();
     // Vercel puts a fresh token on each request, so it is read here and never kept.
-    const ask = claudeFromEnvironment((await headers()).get("x-vercel-oidc-token"));
+    const ask = modelFromEnvironment((await headers()).get("x-vercel-oidc-token"));
     const result = await fillFromDescription(text, await visitor(now), { database, ask, now });
     return result.ok ? result : { ok: false, message: INTAKE_MESSAGES[result.reason] };
   } catch (error) {

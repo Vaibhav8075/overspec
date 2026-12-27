@@ -86,7 +86,8 @@ describe("chooseAccess", () => {
     expect(chooseAccess(undefined, "token")).toEqual({
       apiKey: "token",
       baseURL: "https://ai-gateway.vercel.sh",
-      model: "anthropic/claude-haiku-5.5",
+      model: "mistral/mistral-5-nano",
+      pricedAs: "mistral-5-nano",
     });
   });
 
