@@ -61,7 +61,7 @@ That is why the repo leans on automated checks. The prompt, the schema and the p
 ## 5. Self-rating
 
 - **Discipline: 5/10.** I worked on 3 days out of 7, and most of the project landed on one of them. The brief asked for steady work across the week and for three customer conversations. I delivered neither: there was a gap from the 21st to the 25th.
-- **Code quality: 8/10.** Every outside input goes through a schema, prices without a source are refused, and 228 tests pass in CI. I hold back two points because Claude Code wrote nearly all of it, so this rates the result more than my own typing.
+- **Code quality: 8/10.** Every outside input goes through a schema, prices without a source are refused, and 230 tests pass in CI. I hold back two points because Claude Code wrote nearly all of it, so this rates the result more than my own typing.
 - **Design sense: 7/10.** The page does one job, marks what it guessed, and lets the reader correct it. It is plain, and I have no feedback on it from anyone who would use it.
 - **Problem-solving: 8/10.** The fixes that mattered removed the cause, such as taking arithmetic away from the model, instead of patching one example.
 - **Product thinking: 6/10.** The tool says so when there is little to save, which I think a buyer would trust. But that is my guess: no customer has told me whether it is what they need.

@@ -34,7 +34,7 @@ Day off: family, travel or rest.
 
 ## Day 7 -- 2026-12-27
 **Hours worked:** 1
-**Shipped today:** The description box can run on Vercel without a stored API key. Tests get a minute each, because three files timed out on a busy laptop. Added robots.txt, a demo video, this log and the retro. Created the Postgres database and connected it to the live site.
-**Learned:** Three things. A live site only sees a new setting, such as a database address, after it is deployed again. The app can call the model with a short-lived token from Vercel, so there is no secret key to leak. A slow test can look like a broken one: three files failed only because the laptop was busy.
-**Stuck on:** The three customer conversations. I did not hold any, and CUSTOMER_CONVERSATIONS.md says so.
+**Shipped today:** The description box can now use Google's Gemini when there is no Anthropic key. Tests get a minute each, because three files timed out on a busy laptop. Added robots.txt, a demo video, this log and the retro. Created the Postgres database and connected it to the live site.
+**Learned:** Three things. A live site only sees a new setting, such as a database address, after it is deployed again. Testing on the live site matters: an earlier version of this entry said that a short-lived token from Vercel was enough to call the model, so no key had to be stored. On the live site every call was refused. A slow test can look like a broken one: three files failed only because the laptop was busy.
+**Stuck on:** Vercel's AI Gateway. It answers `customer_verification_required` until a payment card is on the account, so I removed that route. The three customer conversations. I did not hold any, and CUSTOMER_CONVERSATIONS.md says so.
 **Tomorrow:** Nothing, this is the deadline.

@@ -36,14 +36,14 @@ The calculator needs no accounts or settings. To turn on the rest, copy `.env.ex
 | Variable | Turns on |
 |---|---|
 | `DATABASE_URL` | Public links and sign-ups. A Postgres address, or `file:./.data` to run Postgres inside the app locally. Tables are created on first use |
-| `ANTHROPIC_API_KEY` | The description box. It also needs `DATABASE_URL`, which holds the spending cap. Not needed on Vercel, see below |
+| `ANTHROPIC_API_KEY` or `GEMINI_API_KEY` | The description box, read by Claude Haiku 5.5 or Gemini 3.5 Flash-Lite. It also needs `DATABASE_URL`, which holds the spending cap |
 | `RESEND_API_KEY`, `EMAIL_FROM` | The email with the report link |
 
 ### Deploy
 
 1. Import the repo in Vercel. It needs no build settings.
 2. Under Storage, create a Neon Postgres database and connect it to the project. Vercel adds `DATABASE_URL`.
-3. Redeploy. The description box now works through Vercel's AI Gateway: the app signs in with the token Vercel sends with each request, so there is no key to store. To call Anthropic directly instead, add `ANTHROPIC_API_KEY` with a low monthly limit.
+3. For the description box, add one of the two model keys and redeploy. A Gemini key is free and needs no card, but on that plan Google may use the text to improve its products, and the page says so. If both keys are set, Anthropic's is used.
 4. For emails, add the two Resend variables and redeploy.
 
 ## Decisions
@@ -54,8 +54,9 @@ The calculator needs no accounts or settings. To turn on the rest, copy `.env.ex
 4. **A shared report is a snapshot.** It keeps the figures from the day it was made. It can go out of date, but the link never changes after someone has forwarded it.
 5. **One database for everything.** Limits and the spending cap would be faster in Redis. Postgres does both in single statements that hold under simultaneous requests, and it is one less service to run. [ARCHITECTURE.md](ARCHITECTURE.md) says when I would change that.
 
-## Not built yet
+## Not finished
 
+- The email with the report link is written, but the live site has no mail account yet, so it cannot send one. The page says so and asks you to copy the public link instead.
 - The price-drop signup stores the address, but no job watches prices and writes to people yet.
 - Current costs assume list price. The form does not ask whether you already use caching or have a discount.
 

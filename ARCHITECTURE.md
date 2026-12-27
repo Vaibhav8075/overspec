@@ -15,7 +15,7 @@ flowchart TD
     Data["Prices and quality tiers<br/>typed files in the repo"]
     Page["/r/[id] and its preview image"]
   end
-  Haiku["Claude Haiku 5.5"]
+  Haiku["Gemini 3.5 Flash-Lite<br/>or Claude Haiku 5.5"]
   DB[("Postgres on Neon")]
   Resend["Resend"]
 
@@ -33,7 +33,7 @@ flowchart TD
 
 ## From a description to a report
 
-1. **Describe.** The visitor writes up to 2,000 characters. The server checks the visitor's limits, sets aside the most the call could cost, and sends the text to Claude Haiku 5.5 with a fixed output schema.
+1. **Describe.** The visitor writes up to 2,000 characters. The server checks the visitor's limits, sets aside the most the call could cost, and sends the text to a small model with a fixed output schema.
 2. **Check.** `readIntake` treats the reply as untrusted. It parses it against the schema, converts volumes to a month, blanks impossible numbers, and drops a caching share that no words in the description support. Anything the visitor did not write is marked as our estimate.
 3. **Review.** The fields land in the ordinary form. Nothing is priced until the visitor presses "Work out my bill". Whatever fails in steps 1 and 2 ends in a message, and the form below still works.
 4. **Price.** The server validates the workload again and runs the engine. Same input, same answer. No model is involved.
@@ -58,7 +58,7 @@ Meterline's 20% is worked out after all of this and shown separately. It needs a
 
 | Guard | Value |
 |---|---|
-| Model | Claude Haiku 5.5, low effort. About $0.0009 for a typical description |
+| Model | Gemini 3.5 Flash-Lite, or Claude Haiku 5.5 if there is an Anthropic key. Both at low effort. Haiku costs about $0.0009 for a typical description |
 | Input | 2,000 characters |
 | Output | 4,000 tokens at most, thinking included. The longest reply in our tests was 2,011 |
 | Time | 20 seconds, no automatic retry |
@@ -69,7 +69,7 @@ The cap is held before the money is spent. One SQL statement adds the worst-case
 
 When the cap is reached, visitors are told the feature is done for the day and use the form. If the database is down or not set up, the intake switches off, because there would be nothing to hold the cap. The key should also have a monthly limit at the provider, in case this code is wrong.
 
-There are two ways to reach the model. With an Anthropic key the app calls Anthropic. Without one, on Vercel, it calls the same model through Vercel's AI Gateway and signs in with the short-lived token that comes with each request. The second is the default, because a key that does not exist cannot leak.
+Which model reads the text depends on the key. The prompt was tuned on Claude Haiku 5.5, so an Anthropic key wins. The live site uses Google's free plan. I first tried Vercel's AI Gateway, which needs no stored key, but it refuses calls until the account has a payment card on file. The cap counts Gemini's paid price even though the plan is free, so it still holds if the plan changes.
 
 Visitors are counted by a keyed hash of their network address that changes every day. The address itself is never stored.
 

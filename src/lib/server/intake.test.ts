@@ -1,6 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { worstCaseCost, type AskModel } from "./ask-model";
 import type { Database } from "./database";
-import { chooseAccess, fillFromDescription, worstCaseCost, type AskModel } from "./intake";
+import { fillFromDescription } from "./intake";
 import { LIMITS } from "./rate-limit";
 import { DAILY_CAP_MICRO_USD, reserveSpend, settleSpend } from "./spend";
 import { createTestDatabase } from "./test-database";
@@ -75,27 +76,6 @@ describe("fillFromDescription", () => {
   });
 });
 
-describe("chooseAccess", () => {
-  it("prefers an Anthropic key and calls Anthropic directly", () => {
-    const access = chooseAccess("key", "token");
-    expect(access).toMatchObject({ apiKey: "key" });
-    expect(access?.baseURL).toBeUndefined();
-  });
-
-  it("uses Vercel's token only with Vercel's address, never with Anthropic's", () => {
-    expect(chooseAccess(undefined, "token")).toEqual({
-      apiKey: "token",
-      baseURL: "https://ai-gateway.vercel.sh",
-      model: "anthropic/claude-haiku-5.5",
-    });
-  });
-
-  it("is off with neither", () => {
-    expect(chooseAccess(undefined, undefined)).toBeUndefined();
-    expect(chooseAccess("", "")).toBeUndefined();
-  });
-});
-
 describe("the daily cap", () => {
   it("holds when many requests arrive at once", async () => {
     const tenth = DAILY_CAP_MICRO_USD / 10;
@@ -112,7 +92,7 @@ describe("the daily cap", () => {
     expect(await reserveSpend(database, 500, new Date("2026-12-26T00:00:01Z"))).toBe(true);
   });
 
-  it("leaves room for at least 200 of the longest descriptions a day", () => {
-    expect(DAILY_CAP_MICRO_USD / worstCaseCost("x".repeat(2_000))).toBeGreaterThan(200);
+  it("leaves room for 75 of the longest descriptions a day, even if every reply runs to the limit", () => {
+    expect(DAILY_CAP_MICRO_USD / worstCaseCost("x".repeat(2_000))).toBeGreaterThan(75);
   });
 });
