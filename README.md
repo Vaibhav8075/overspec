@@ -4,7 +4,7 @@ Overspec is a free web app for engineers and founders who pay for LLM APIs. Desc
 
 **Live: [overspec.vercel.app](https://overspec.vercel.app)**
 
-Demo video: to be added.
+**Demo video: [overspec.vercel.app/demo.mp4](https://overspec.vercel.app/demo.mp4)** (80 seconds, captions, no sound)
 
 ![The result: a yearly saving of $31,053, with the bill today and after the changes](docs/result.png)
 
