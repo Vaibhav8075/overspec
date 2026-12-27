@@ -54,8 +54,9 @@ The calculator needs no accounts or settings. To turn on the rest, copy `.env.ex
 4. **A shared report is a snapshot.** It keeps the figures from the day it was made. It can go out of date, but the link never changes after someone has forwarded it.
 5. **One database for everything.** Limits and the spending cap would be faster in Redis. Postgres does both in single statements that hold under simultaneous requests, and it is one less service to run. [ARCHITECTURE.md](ARCHITECTURE.md) says when I would change that.
 
-## Not built yet
+## Not finished
 
+- The email with the report link is written, but the live site has no mail account yet, so it cannot send one. The page says so and asks you to copy the public link instead.
 - The price-drop signup stores the address, but no job watches prices and writes to people yet.
 - Current costs assume list price. The form does not ask whether you already use caching or have a discount.
 
