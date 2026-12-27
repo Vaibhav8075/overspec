@@ -11,8 +11,9 @@ import { groupModels } from "@/lib/form/model-groups";
 const SPREAD_IDS = ["gpt-6.3-astra", "gpt-6.2-sol", "gpt-6-luna"];
 
 export default function Home() {
-  // Read when the page is built: the box needs a key to work and a database to limit spending.
-  const canDescribe = Boolean(process.env.ANTHROPIC_API_KEY && process.env.DATABASE_URL);
+  // Read when the page is built: the box needs a way to call the model and a database to limit spending.
+  const canCallModel = Boolean(process.env.ANTHROPIC_API_KEY || process.env.VERCEL_OIDC_TOKEN);
+  const canDescribe = canCallModel && Boolean(process.env.DATABASE_URL);
   const modelGroups = groupModels(MODELS);
   const spread = MODELS.filter((model) => SPREAD_IDS.includes(model.id));
 
@@ -62,7 +63,7 @@ export default function Home() {
             <p className="mt-2 max-w-prose text-pretty">
               It stays in this browser, so it is still here after a reload. Our server prices the
               numbers and forgets them. It keeps a copy only if you make a public link or leave your
-              email. A description you write goes to Anthropic&rsquo;s API to be read, and we do not store it.
+              email. A description you write goes to Anthropic&rsquo;s model to be read, and we do not store it.
             </p>
           </section>
         </div>
